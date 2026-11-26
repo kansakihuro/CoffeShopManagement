@@ -76,7 +76,8 @@ namespace CoffeShopManagement.Controllers
         public ActionResult Create()
         {
             ViewBag.TableID = new SelectList(
-                db.CafeTables, "TableID", "TableName");
+     db.CafeTables.Where(t => t.TableStatus == "Available").ToList(),
+     "TableID", "TableName");
 
             ViewBag.StaffID = new SelectList(
                 db.Staffs, "StaffID", "FullName");
@@ -123,6 +124,12 @@ namespace CoffeShopManagement.Controllers
                         ModelState.AddModelError(
                             "TableID", "Bàn này đang được sử dụng");
                     }
+                    else if (table.TableStatus == "Inactive")
+                    {
+                        ModelState.AddModelError(
+                            "TableID", "Bàn này hiện không hoạt động");
+                    }
+                 
                 }
             }
             else
@@ -159,11 +166,16 @@ namespace CoffeShopManagement.Controllers
 
                 // Nếu là đơn dùng tại quán và chưa hoàn thành/hủy
                 if (order.OrderType == "DineIn" &&
-                    order.OrderStatus != "Completed" &&
-                    order.OrderStatus != "Cancelled")
+                  order.OrderStatus != "Completed" &&
+                  order.OrderStatus != "Cancelled" &&
+                  order.TableID.HasValue)
                 {
                     var table = db.CafeTables.Find(order.TableID.Value);
-                    table.TableStatus = "Occupied";
+
+                    if (table != null)
+                    {
+                        table.TableStatus = "Occupied";
+                    }
                 }
 
                 db.SaveChanges();
@@ -235,6 +247,11 @@ namespace CoffeShopManagement.Controllers
                         ModelState.AddModelError(
                             "TableID", "Bàn không tồn tại");
                     }
+                    else if (newTable.TableStatus == "Inactive")
+                    {
+                        ModelState.AddModelError(
+                            "TableID", "Bàn này hiện không hoạt động");
+                    }
                     else if (
                         newTable.TableStatus == "Occupied" &&
                         existingOrder.TableID != order.TableID)
@@ -272,13 +289,25 @@ namespace CoffeShopManagement.Controllers
 
                 // Giải phóng bàn cũ nếu đơn không còn sử dụng bàn đó
                 if (oldTableID.HasValue &&
-                    (!needsTable || oldTableID != order.TableID))
+      (!needsTable || oldTableID != order.TableID))
                 {
-                    var oldTable = db.CafeTables.Find(oldTableID.Value);
+                    int oldID = oldTableID.Value;
 
-                    if (oldTable != null)
+                    bool hasOtherActiveOrder = db.Orders.Any(o =>
+                        o.OrderID != existingOrder.OrderID &&
+                        o.TableID == oldID &&
+                        o.OrderType == "DineIn" &&
+                        o.OrderStatus != "Completed" &&
+                        o.OrderStatus != "Cancelled");
+
+                    if (!hasOtherActiveOrder)
                     {
-                        oldTable.TableStatus = "Available";
+                        var oldTable = db.CafeTables.Find(oldID);
+
+                        if (oldTable != null && oldTable.TableStatus != "Inactive")
+                        {
+                            oldTable.TableStatus = "Available";
+                        }
                     }
                 }
 
@@ -286,7 +315,11 @@ namespace CoffeShopManagement.Controllers
                 if (needsTable && order.TableID.HasValue)
                 {
                     var newTable = db.CafeTables.Find(order.TableID.Value);
-                    newTable.TableStatus = "Occupied";
+
+                    if (newTable != null)
+                    {
+                        newTable.TableStatus = "Occupied";
+                    }
                 }
 
                 // Cập nhật thông tin đơn hàng
@@ -316,7 +349,10 @@ namespace CoffeShopManagement.Controllers
 
             // Nạp lại danh sách khi validation thất bại
             ViewBag.TableID = new SelectList(
-                db.CafeTables, "TableID", "TableName", order.TableID);
+     db.CafeTables.Where(t =>
+         t.TableStatus == "Available" ||
+         t.TableID == order.TableID).ToList(),
+     "TableID", "TableName", order.TableID);
 
             ViewBag.StaffID = new SelectList(
                 db.Staffs, "StaffID", "FullName", order.StaffID);
@@ -344,20 +380,48 @@ namespace CoffeShopManagement.Controllers
         }
 
         // POST: Orders/Delete/5
+
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
         public ActionResult DeleteConfirmed(int id)
         {
             Order order = db.Orders.Find(id);
 
-            if (order != null)
+            if (order == null)
             {
-                db.Orders.Remove(order);
-                db.SaveChanges();
+                return HttpNotFound();
             }
+
+            // Nếu đơn dùng tại quán và có bàn
+            if (order.OrderType == "DineIn" && order.TableID.HasValue)
+            {
+                int tableID = order.TableID.Value;
+
+                // Kiểm tra còn đơn hàng nào đang sử dụng bàn này không
+                bool hasOtherActiveOrder = db.Orders.Any(o =>
+                    o.OrderID != order.OrderID &&
+                    o.TableID == tableID &&
+                    o.OrderType == "DineIn" &&
+                    o.OrderStatus != "Completed" &&
+                    o.OrderStatus != "Cancelled");
+
+                if (!hasOtherActiveOrder)
+                {
+                    var table = db.CafeTables.Find(tableID);
+
+                    if (table != null && table.TableStatus != "Inactive")
+                    {
+                        table.TableStatus = "Available";
+                    }
+                }
+            }
+
+            db.Orders.Remove(order);
+            db.SaveChanges();
 
             return RedirectToAction("Index");
         }
+
 
         protected override void Dispose(bool disposing)
         {

@@ -6,192 +6,132 @@
 }
 
 <style>
-    .edit-page {
-        max-width: 650px;
-        margin: auto;
-        color: #44332b;
+    .edit-container {
+        background: #f8f3eb;
+        min-height: 500px;
+        padding: 35px 15px;
+        border-radius: 12px;
     }
 
-        .edit-page h2 {
-            color: #4b3026;
-            font-weight: bold;
+    .edit-box {
+        background: white;
+        padding: 35px;
+        border-radius: 15px;
+        max-width: 700px;
+        margin: auto;
+        box-shadow: 0 4px 15px rgba(80, 50, 30, 0.12);
+    }
+
+    .edit-title {
+        color: #795548;
+        font-weight: bold;
+        text-align: center;
+        margin-bottom: 8px;
+    }
+
+    .edit-subtitle {
+        text-align: center;
+        color: #999;
+        margin-bottom: 30px;
+    }
+
+    .form-group {
+        margin-bottom: 22px;
+    }
+
+        .form-group label {
+            color: #5d4037;
+            font-weight: 600;
             margin-bottom: 8px;
         }
 
-    .edit-description {
-        color: #8b776b;
-        margin-bottom: 25px;
-    }
-
-    .edit-card {
-        background: white;
-        padding: 30px;
-        border-radius: 14px;
-        border: 1px solid #eee5dc;
-        box-shadow: 0 4px 15px rgba(75, 48, 38, 0.06);
-    }
-    .edit-page .form-group {
-        margin-bottom: 20px;
-    }
-
-    .edit-page label {
-        font-weight: bold;
-        margin-bottom: 8px;
-        color: #4b3026;
-    }
-
-    .edit-page .form-control {
+    .form-control {
         height: 42px;
-        border-radius: 6px;
-        border: 1px solid #d8c8ba;
+        border-radius: 7px;
+        border: 1px solid #ddd0c5;
+        box-shadow: none;
     }
 
-    .edit-page .checkbox {
-        padding-top: 5px;
-    }
+        .form-control:focus {
+            border-color: #a1887f;
+            box-shadow: 0 0 5px rgba(121, 85, 72, 0.2);
+        }
 
-    .edit-page .text-danger {
-        display: block;
-        margin-top: 5px;
-    }
-
-    .btn-save {
-        background: #6b4535;
+    .btn-coffee {
+        background: #795548;
         color: white;
         border: none;
         padding: 10px 22px;
-        border-radius: 6px;
+        border-radius: 7px;
     }
 
-        .btn-save:hover {
-            background: #4b3026;
+        .btn-coffee:hover {
+            background: #5d4037;
             color: white;
         }
 
     .btn-back {
-        display: inline-block;
-        background: #f3eee8;
-        color: #6b4535;
-        padding: 10px 22px;
-        border-radius: 6px;
-        margin-left: 10px;
-        text-decoration: none;
-        font-weight: bold;
+        background: white;
+        color: #795548;
+        border: 1px solid #795548;
+        padding: 9px 20px;
+        border-radius: 7px;
+        margin-left: 5px;
     }
 
         .btn-back:hover {
-            background: #e8ddd2;
-            color: #4b3026;
-            text-decoration: none;
-        }              
+            background: #f8f3eb;
+            color: #5d4037;
+        }
 </style>
 
-<div class="edit-page">
+<div class="container">
+    <div class="edit-container">
+        <div class="edit-box">
 
-    <h2>Chỉnh sửa sản phẩm</h2>
-    <p class="edit-description">
-        Cập nhật thông tin sản phẩm trong hệ thống
-    </p>
+            <h2 class="edit-title">Chỉnh sửa sản phẩm</h2>
+            <p class="edit-subtitle">Cập nhật thông tin sản phẩm</p>
 
-    <div class="edit-card">
+            @using (Html.BeginForm())
+            {
+                @Html.AntiForgeryToken()
+                @Html.HiddenFor(model => model.ProductID)
 
-        @using (Html.BeginForm())
-        {
-            @Html.AntiForgeryToken()
+                @Html.ValidationSummary(true, "", new { @class = "text-danger" })
 
-            @Html.HiddenFor(model => model.ProductID)
-
-            @Html.ValidationSummary(true, "", new { @class = "text-danger" })
-
-            <div class="form-group">
-                @Html.LabelFor(model => model.CategoryID, "Danh mục")
-
-                @Html.DropDownList(
-                    "CategoryID",
-                    null,
-                    "-- Chọn danh mục --",
-                    new { @class = "form-control" }
-                )
-
-                @Html.ValidationMessageFor(
-                    model => model.CategoryID,
-                    "",
-                    new { @class = "text-danger" }
-                )
-            </div>
-
-            <div class="form-group">
-                @Html.LabelFor(model => model.ProductName, "Tên sản phẩm")
-
-                @Html.EditorFor(
-                    model => model.ProductName,
-                    new
-                         {
-                             htmlAttributes = new
-                             {
-                        @class = "form-control",
-                        placeholder = "Nhập tên sản phẩm..."
-                    }}
-                )
-
-                @Html.ValidationMessageFor(
-                    model => model.ProductName,
-                    "",
-                    new { @class = "text-danger" }
-                )
-            </div>
-
-            <div class="form-group">
-                @Html.LabelFor(model => model.Price, "Giá sản phẩm")
-
-                @Html.TextBoxFor(
-    model => model.Price,
-    new
-    {
-        @class = "form-control",
-        type = "number",
-        step = "1",
-        min = "0",
-        placeholder = "Ví dụ: 200000"
-    }
-)
-
-                @Html.ValidationMessageFor(
-                    model => model.Price,
-                    "",
-                    new { @class = "text-danger" }
-                )
-            </div>
-
-            <div class="form-group">
-                @Html.LabelFor(model => model.IsActive, "Trạng thái")
-
-                <div class="checkbox">
-                    @Html.EditorFor(model => model.IsActive)
-                    <span> Đang kinh doanh</span>
+                <div class="form-group">
+                    @Html.Label("Tên sản phẩm")
+                    @Html.EditorFor(model => model.ProductName,
+                             new { htmlAttributes = new { @class = "form-control", placeholder = "Nhập tên sản phẩm" } })
+                    @Html.ValidationMessageFor(model => model.ProductName, "",
+                             new { @class = "text-danger" })
                 </div>
 
-                @Html.ValidationMessageFor(
-                    model => model.IsActive,
-                    "",
-                    new { @class = "text-danger" }
-                )
-            </div>
+                <div class="form-group">
+                    @Html.Label("Danh mục")
+                    @Html.DropDownList("CategoryID", null,
+                             "Chọn danh mục", new { @class = "form-control" })
+                </div>
 
-            <hr />
+                <div class="form-group">
+                    @Html.Label("Giá sản phẩm")
+                    @Html.EditorFor(model => model.Price,
+                             new { htmlAttributes = new { @class = "form-control", placeholder = "Nhập giá sản phẩm" } })
+                </div>
 
-            <button type="submit" class="btn-save">
-                Lưu thay đổi
-            </button>
+                <hr />
 
-            @Html.ActionLink(
-                "Quay lại",
-                "Index",
-                null,
-                new { @class = "btn-back" }
-            )
-        }
+                <div class="text-center">
+                    <button type="submit" class="btn btn-coffee">
+                        Lưu thay đổi
+                    </button>
 
+                    @Html.ActionLink("Quay lại", "Index", null,
+                             new { @class = "btn btn-back" })
+                </div>
+            }
+
+        </div>
     </div>
 </div>
 

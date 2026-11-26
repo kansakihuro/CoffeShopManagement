@@ -1,42 +1,91 @@
-﻿@model CoffeShopManagement.Models.CafeTable
+﻿
+@model CoffeShopManagement.Models.CafeTable
 
 @{
-    ViewBag.Title = "Details";
+    ViewBag.Title = "Chi tiết bàn";
 }
 
-<h2>Details</h2>
+<style>
+    .details-box {
+        background: white;
+        padding: 30px;
+        border-radius: 12px;
+        max-width: 750px;
+        margin: 25px auto;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
 
-<div>
-    <h4>CafeTable</h4>
-    <hr />
-    <dl class="dl-horizontal">
-        <dt>
-            @Html.DisplayNameFor(model => model.TableName)
-        </dt>
+    .details-title {
+        color: #795548;
+        font-weight: bold;
+        margin-bottom: 25px;
+    }
 
-        <dd>
-            @Html.DisplayFor(model => model.TableName)
-        </dd>
+    .details-row {
+        padding: 15px;
+        border-bottom: 1px solid #eee;
+    }
 
-        <dt>
-            @Html.DisplayNameFor(model => model.TableStatus)
-        </dt>
+    .details-label {
+        color: #795548;
+        font-weight: bold;
+    }
 
-        <dd>
-            @Html.DisplayFor(model => model.TableStatus)
-        </dd>
+    .btn-coffee {
+        background: #795548;
+        color: white;
+        border: none;
+    }
 
-        <dt>
-            @Html.DisplayNameFor(model => model.Area.AreaName)
-        </dt>
+        .btn-coffee:hover {
+            background: #5d4037;
+            color: white;
+        }
+</style>
 
-        <dd>
-            @Html.DisplayFor(model => model.Area.AreaName)
-        </dd>
+<div class="container">
+    <div class="details-box">
 
-    </dl>
+        <h2 class="details-title">Chi tiết bàn</h2>
+
+        <div class="details-row">
+            <div class="details-label">Tên bàn</div>
+            <div>@Html.DisplayFor(model => model.TableName)</div>
+        </div>
+
+        <div class="details-row">
+            <div class="details-label">Trạng thái</div>
+            <div>
+                @if (Model.TableStatus == "Available")
+                {
+                    <span style="color:green;">Còn trống</span>
+                }
+                else if (Model.TableStatus == "Occupied")
+                {
+                    <span style="color:#dc3545;">Đang sử dụng</span>
+                }
+                else
+                {
+                    @Model.TableStatus
+                }
+            </div>
+        </div>
+
+        <div class="details-row">
+            <div class="details-label">Khu vực</div>
+            <div>
+                @(Model.Area != null ? Model.Area.AreaName : "Chưa có khu vực")
+            </div>
+        </div>
+
+        <hr />
+
+        @Html.ActionLink("Sửa thông tin", "Edit",
+                 new { id = Model.TableID },
+                 new { @class = "btn btn-coffee" })
+
+        @Html.ActionLink("Quay lại", "Index", null,
+                 new { @class = "btn btn-default" })
+
+    </div>
 </div>
-<p>
-    @Html.ActionLink("Edit", "Edit", new { id = Model.TableID }) |
-    @Html.ActionLink("Back to List", "Index")
-</p>

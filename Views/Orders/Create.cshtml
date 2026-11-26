@@ -5,53 +5,68 @@
     ViewBag.Title = "Tạo đơn hàng";
 }
 
-<h2>Tạo đơn hàng</h2>
+<style>
+    .create-box {
+        background: white;
+        padding: 25px;
+        border-radius: 10px;
+        margin: 20px auto;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
 
-@using (Html.BeginForm())
-{
-    @Html.AntiForgeryToken()
+    .create-title {
+        color: #d97706;
+        margin-bottom: 20px;
+    }
 
-    <div class="form-horizontal">
+    .form-control {
+        border-radius: 6px;
+    }
+
+    .btn-orange {
+        background: #d97706;
+        color: white;
+        border: none;
+    }
+
+        .btn-orange:hover {
+            background: #b45309;
+            color: white;
+        }
+</style>
+
+<div class="container">
+    <div class="create-box">
+
+        <h2 class="create-title">Tạo đơn hàng</h2>
         <h4>Thông tin đơn hàng</h4>
         <hr />
 
-        @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+        @using (Html.BeginForm())
+        {
+            @Html.AntiForgeryToken()
 
-        <!-- Nhân viên -->
-        <div class="form-group">
-            @Html.LabelFor(model => model.StaffID, "Nhân viên",
-                     htmlAttributes: new { @class = "control-label col-md-2" })
+            @Html.ValidationSummary(true, "", new { @class = "text-danger" })
 
-            <div class="col-md-10">
+            <div class="form-group">
+                @Html.Label("Nhân viên")
                 @Html.DropDownList("StaffID", null,
                          new { @class = "form-control" })
-
-                @Html.ValidationMessageFor(model => model.StaffID, "",
-                         new { @class = "text-danger" })
+                @Html.ValidationMessageFor(model => model.StaffID,
+                         "", new { @class = "text-danger" })
             </div>
-        </div>
 
-        <!-- Bàn -->
-        <div class="form-group" id="tableField">
-            @Html.LabelFor(model => model.TableID, "Bàn",
-                     htmlAttributes: new { @class = "control-label col-md-2" })
-
-            <div class="col-md-10">
+            <div class="form-group" id="tableField">
+                @Html.Label("Bàn")
                 @Html.DropDownList("TableID", null,
                          "-- Không chọn bàn --",
                          new { @class = "form-control" })
-
-                @Html.ValidationMessageFor(model => model.TableID, "",
-                         new { @class = "text-danger" })
+                @Html.ValidationMessageFor(model => model.TableID,
+                         "", new { @class = "text-danger" })
             </div>
-        </div>
 
-        <!-- Loại đơn hàng -->
-        <div class="form-group">
-            @Html.LabelFor(model => model.OrderType, "Loại đơn hàng",
-                     htmlAttributes: new { @class = "control-label col-md-2" })
-
-            <div class="col-md-10">
+            <div class="form-group">
+                @Html.Label("Loại đơn hàng")
                 @Html.DropDownListFor(model => model.OrderType,
                          new SelectList(new[]
                          {
@@ -60,18 +75,12 @@
                          }, "Value", "Text"),
                          "-- Chọn loại đơn --",
                          new { @class = "form-control" })
-
-                @Html.ValidationMessageFor(model => model.OrderType, "",
-                         new { @class = "text-danger" })
+                @Html.ValidationMessageFor(model => model.OrderType,
+                         "", new { @class = "text-danger" })
             </div>
-        </div>
 
-        <!-- Trạng thái -->
-        <div class="form-group">
-            @Html.LabelFor(model => model.OrderStatus, "Trạng thái đơn hàng",
-                     htmlAttributes: new { @class = "control-label col-md-2" })
-
-            <div class="col-md-10">
+            <div class="form-group">
+                @Html.Label("Trạng thái")
                 @Html.DropDownListFor(model => model.OrderStatus,
                          new SelectList(new[]
                          {
@@ -82,63 +91,49 @@
                          }, "Value", "Text"),
                          "-- Chọn trạng thái --",
                          new { @class = "form-control" })
-
-                @Html.ValidationMessageFor(model => model.OrderStatus, "",
-                         new { @class = "text-danger" })
+                @Html.ValidationMessageFor(model => model.OrderStatus,
+                         "", new { @class = "text-danger" })
             </div>
-        </div>
 
-        <!-- Ghi chú -->
-        <div class="form-group">
-            @Html.LabelFor(model => model.Notes, "Ghi chú",
-                     htmlAttributes: new { @class = "control-label col-md-2" })
-
-            <div class="col-md-10">
-                @Html.EditorFor(model => model.Notes,
-                         new { htmlAttributes = new { @class = "form-control" } })
-
-                @Html.ValidationMessageFor(model => model.Notes, "",
-                         new { @class = "text-danger" })
+            <div class="form-group">
+                @Html.Label("Ghi chú")
+                @Html.TextAreaFor(model => model.Notes,
+                         new { @class = "form-control", rows = 3 })
+                @Html.ValidationMessageFor(model => model.Notes,
+                         "", new { @class = "text-danger" })
             </div>
-        </div>
 
-        <!-- Nút tạo -->
-        <div class="form-group">
-            <div class="col-md-offset-2 col-md-10">
-                <input type="submit" value="Tạo đơn hàng"
-                       class="btn btn-default" />
-            </div>
-        </div>
+            <br />
+
+            <input type="submit" value="Tạo đơn hàng"
+                   class="btn btn-orange" />
+
+            @Html.ActionLink("Quay lại", "Index", null,
+                     new { @class = "btn btn-default" })
+        }
+
     </div>
-}
-
-<div>
-    @Html.ActionLink("Quay lại danh sách", "Index")
 </div>
 
 @section Scripts {
     @Scripts.Render("~/bundles/jqueryval")
 
-    <script>$(document).ready(function () {
+    <script>
+                $(document).ready(function () {
+                    function toggleTableField() {
+                        if ($("#OrderType").val() === "TakeAway") {
+                            $("#tableField").hide();
+                            $("#TableID").val("");
+                        } else {
+                            $("#tableField").show();
+                        }
+                    }
 
-            function toggleTableField() {
-                var orderType = $("#OrderType").val();
+                    toggleTableField();
 
-                if (orderType === "TakeAway") {
-                    $("#tableField").hide();
-                    $("#TableID").val("");
-                }
-                else {
-                    $("#tableField").show();
-                }
-            }
-
-            // Kiểm tra khi vừa mở trang
-            toggleTableField();
-
-            // Kiểm tra khi thay đổi loại đơn
-            $("#OrderType").change(function () {
-                toggleTableField();
-            });
-        });</script>
+                    $("#OrderType").change(function () {
+                        toggleTableField();
+                    });
+                });
+    </script>
 }

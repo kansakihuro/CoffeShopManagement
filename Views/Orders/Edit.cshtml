@@ -5,165 +5,55 @@
     ViewBag.Title = "Chỉnh sửa đơn hàng";
 }
 
-<h2>Chỉnh sửa đơn hàng</h2>
+<h2 style="color:#d97706">Chỉnh sửa đơn hàng</h2>
 
 @using (Html.BeginForm())
 {
     @Html.AntiForgeryToken()
+    @Html.HiddenFor(model => model.OrderID)
 
-    <div class="form-horizontal">
-        <h4>Thông tin đơn hàng</h4>
-        <hr />
+    @Html.ValidationSummary(true, "", new { @class = "text-danger" })
 
-        @Html.ValidationSummary(true, "", new { @class = "text-danger" })
-        @Html.HiddenFor(model => model.OrderID)
-
-        <!-- Nhân viên -->
-        <div class="form-group">
-            @Html.LabelFor(model => model.StaffID, "Nhân viên",
-                     new { @class = "control-label col-md-2" })
-
-            <div class="col-md-10">
-                @Html.DropDownList("StaffID", null,
-                         new { @class = "form-control" })
-
-                @Html.ValidationMessageFor(model => model.StaffID, "",
-                         new { @class = "text-danger" })
-            </div>
-        </div>
-
-        <!-- Bàn -->
-        <div class="form-group" id="tableField">
-            @Html.LabelFor(model => model.TableID, "Bàn",
-                     new { @class = "control-label col-md-2" })
-
-            <div class="col-md-10">
-                @Html.DropDownList("TableID", null,
-                         "-- Không chọn bàn --",
-                         new { @class = "form-control" })
-
-                @Html.ValidationMessageFor(model => model.TableID, "",
-                         new { @class = "text-danger" })
-            </div>
-        </div>
-
-        <!-- Loại đơn -->
-        <div class="form-group">
-            @Html.LabelFor(model => model.OrderType, "Loại đơn",
-                     new { @class = "control-label col-md-2" })
-
-            <div class="col-md-10">
-                @Html.DropDownListFor(model => model.OrderType,
-                         new SelectList(new[]
-                         {
-                        new { Value = "DineIn", Text = "Dùng tại quán" },
-                        new { Value = "TakeAway", Text = "Mang đi" }
+    <div class="form-group">
+        <label>Loại đơn hàng</label>
+        @Html.DropDownListFor(model => model.OrderType,
+                 new SelectList(new[] {
+                new SelectListItem { Text = "Dùng tại quán", Value = "DineIn" },
+                new SelectListItem { Text = "Mang đi", Value = "TakeAway" }
                          }, "Value", "Text", Model.OrderType),
-                         "-- Chọn loại đơn --",
-                         new { @class = "form-control" })
-
-                @Html.ValidationMessageFor(model => model.OrderType, "",
-                         new { @class = "text-danger" })
-            </div>
-        </div>
-
-        <!-- Trạng thái -->
-        <div class="form-group">
-            @Html.LabelFor(model => model.OrderStatus, "Trạng thái",
-                     new { @class = "control-label col-md-2" })
-
-            <div class="col-md-10">
-                @Html.DropDownListFor(model => model.OrderStatus,
-                         new SelectList(new[]
-                         {
-                        new { Value = "New", Text = "Mới" },
-                        new { Value = "Preparing", Text = "Đang chuẩn bị" },
-                        new { Value = "Completed", Text = "Hoàn thành" },
-                        new { Value = "Cancelled", Text = "Đã hủy" }
-                         }, "Value", "Text", Model.OrderStatus),
-                         "-- Chọn trạng thái --",
-                         new { @class = "form-control" })
-
-                @Html.ValidationMessageFor(model => model.OrderStatus, "",
-                         new { @class = "text-danger" })
-            </div>
-        </div>
-
-        <!-- Thời gian tạo -->
-        <div class="form-group">
-            @Html.LabelFor(model => model.CreatedAt, "Thời gian tạo",
-                     new { @class = "control-label col-md-2" })
-
-            <div class="col-md-10">
-                <p class="form-control-static">
-                    @Html.DisplayFor(model => model.CreatedAt)
-                </p>
-            </div>
-        </div>
-
-        <!-- Thời gian hoàn thành -->
-        <div class="form-group">
-            @Html.LabelFor(model => model.CompletedAt, "Thời gian hoàn thành",
-                     new { @class = "control-label col-md-2" })
-
-            <div class="col-md-10">
-                <p class="form-control-static">
-                    @(Model.CompletedAt.HasValue
-                        ? Model.CompletedAt.Value.ToString("dd/MM/yyyy HH:mm:ss")
-                        : "Chưa hoàn thành")
-                </p>
-            </div>
-        </div>
-
-        <!-- Ghi chú -->
-        <div class="form-group">
-            @Html.LabelFor(model => model.Notes, "Ghi chú",
-                     new { @class = "control-label col-md-2" })
-
-            <div class="col-md-10">
-                @Html.EditorFor(model => model.Notes,
-                         new { htmlAttributes = new { @class = "form-control" } })
-
-                @Html.ValidationMessageFor(model => model.Notes, "",
-                         new { @class = "text-danger" })
-            </div>
-        </div>
-
-        <!-- Nút lưu -->
-        <div class="form-group">
-            <div class="col-md-offset-2 col-md-10">
-                <input type="submit" value="Lưu thay đổi"
-                       class="btn btn-primary" />
-            </div>
-        </div>
+                 new { @class = "form-control" })
     </div>
-}
 
-<div>
-    @Html.ActionLink("Quay lại danh sách", "Index")
-</div>
+    <div class="form-group">
+        <label>Bàn</label>
+        @Html.DropDownList("TableID", null, "Chọn bàn",
+                 new { @class = "form-control" })
+    </div>
+
+    <div class="form-group">
+        <label>Trạng thái</label>
+        @Html.DropDownListFor(model => model.OrderStatus,
+                 new SelectList(new[] {
+                new SelectListItem { Text = "Mới", Value = "New" },
+                new SelectListItem { Text = "Đang chuẩn bị", Value = "Preparing" },
+                new SelectListItem { Text = "Hoàn thành", Value = "Completed" },
+                new SelectListItem { Text = "Đã hủy", Value = "Cancelled" }
+                         }, "Value", "Text", Model.OrderStatus),
+                 new { @class = "form-control" })
+    </div>
+
+    <div class="form-group">
+        <label>Ghi chú</label>
+        @Html.TextAreaFor(model => model.Notes,
+                 new { @class = "form-control", rows = 3 })
+    </div>
+
+    <br />
+    <input type="submit" value="Lưu thay đổi" class="btn btn-warning" />
+    @Html.ActionLink("Quay lại", "Index", null,
+            new { @class = "btn btn-default" })
+}
 
 @section Scripts {
     @Scripts.Render("~/bundles/jqueryval")
-
-    <script>$(document).ready(function () {
-
-            function toggleTableField() {
-                var orderType = $("#OrderType").val();
-
-                if (orderType === "TakeAway") {
-                    $("#tableField").hide();
-                    $("#TableID").val("");
-                }
-                else {
-                    $("#tableField").show();
-                }
-            }
-
-            toggleTableField();
-
-            $("#OrderType").change(function () {
-                toggleTableField();
-            });
-        });</script>
 }

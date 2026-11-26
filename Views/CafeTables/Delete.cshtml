@@ -1,48 +1,101 @@
-﻿@model CoffeShopManagement.Models.CafeTable
+﻿
+@model CoffeShopManagement.Models.CafeTable
 
 @{
-    ViewBag.Title = "Delete";
+    ViewBag.Title = "Xóa bàn";
 }
 
-<h2>Delete</h2>
-
-<h3>Are you sure you want to delete this?</h3>
-<div>
-    <h4>CafeTable</h4>
-    <hr />
-    <dl class="dl-horizontal">
-        <dt>
-            @Html.DisplayNameFor(model => model.TableName)
-        </dt>
-
-        <dd>
-            @Html.DisplayFor(model => model.TableName)
-        </dd>
-
-        <dt>
-            @Html.DisplayNameFor(model => model.TableStatus)
-        </dt>
-
-        <dd>
-            @Html.DisplayFor(model => model.TableStatus)
-        </dd>
-
-        <dt>
-            @Html.DisplayNameFor(model => model.Area.AreaName)
-        </dt>
-
-        <dd>
-            @Html.DisplayFor(model => model.Area.AreaName)
-        </dd>
-
-    </dl>
-
-    @using (Html.BeginForm()) {
-        @Html.AntiForgeryToken()
-
-        <div class="form-actions no-color">
-            <input type="submit" value="Delete" class="btn btn-default" /> |
-            @Html.ActionLink("Back to List", "Index")
-        </div>
+<style>
+    .delete-box {
+        background: white;
+        padding: 30px;
+        border-radius: 12px;
+        max-width: 750px;
+        margin: 25px auto;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
     }
+
+    .delete-title {
+        color: #795548;
+        font-weight: bold;
+        margin-bottom: 15px;
+    }
+
+    .delete-row {
+        padding: 15px;
+        border-bottom: 1px solid #eee;
+    }
+
+    .delete-label {
+        color: #795548;
+        font-weight: bold;
+    }
+
+    .btn-delete {
+        background: #dc3545;
+        color: white;
+        border: none;
+        padding: 8px 18px;
+    }
+
+        .btn-delete:hover {
+            background: #bd2130;
+            color: white;
+        }
+</style>
+
+<div class="container">
+    <div class="delete-box">
+
+        <h2 class="delete-title">Xóa bàn</h2>
+
+        <p class="text-danger">
+            Bạn có chắc chắn muốn xóa bàn này không?
+        </p>
+
+        <div class="delete-row">
+            <div class="delete-label">Tên bàn</div>
+            <div>@Html.DisplayFor(model => model.TableName)</div>
+        </div>
+
+        <div class="delete-row">
+            <div class="delete-label">Trạng thái</div>
+            <div>
+                @if (Model.TableStatus == "Available")
+                {
+                    <span>Còn trống</span>
+                }
+                else if (Model.TableStatus == "Occupied")
+                {
+                    <span>Đang sử dụng</span>
+                }
+                else
+                {
+                    @Model.TableStatus
+                }
+            </div>
+        </div>
+
+        <div class="delete-row">
+            <div class="delete-label">Khu vực</div>
+            <div>
+                @(Model.Area != null ? Model.Area.AreaName : "Chưa có khu vực")
+            </div>
+        </div>
+
+        <hr />
+
+        @using (Html.BeginForm())
+        {
+            @Html.AntiForgeryToken()
+
+            <button type="submit" class="btn btn-delete">
+                Xác nhận xóa
+            </button>
+
+            @Html.ActionLink("Quay lại", "Index", null,
+                     new { @class = "btn btn-default" })
+        }
+
+    </div>
 </div>

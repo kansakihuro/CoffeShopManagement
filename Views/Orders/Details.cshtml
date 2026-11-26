@@ -3,23 +3,69 @@
 
 @{
     ViewBag.Title = "Chi tiết đơn hàng";
-
     decimal totalAmount = 0;
 }
 
-<h2>Chi tiết đơn hàng #@Model.OrderID</h2>
+<style>
+    body {
+        background-color: #f5f5f5;
+    }
 
-<div class="panel panel-default">
-    <div class="panel-heading">
-        <h4>Thông tin đơn hàng</h4>
-    </div>
+    .order-box {
+        background: white;
+        padding: 25px;
+        border-radius: 10px;
+        margin: 20px auto;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
 
-    <div class="panel-body">
+    .order-title {
+        color: #d97706;
+        margin-bottom: 20px;
+    }
+
+    .section-title {
+        color: #d97706;
+        border-bottom: 1px solid #eee;
+        padding-bottom: 10px;
+        margin-bottom: 15px;
+    }
+
+    .table th {
+        background-color: #fff3e0;
+    }
+
+    .total {
+        color: #d97706;
+        font-size: 18px;
+        font-weight: bold;
+    }
+
+    .btn-orange {
+        background-color: #d97706;
+        color: white;
+        border: none;
+    }
+
+        .btn-orange:hover {
+            background-color: #b45309;
+            color: white;
+        }
+</style>
+
+<div class="container">
+    <div class="order-box">
+
+        <h2 class="order-title">
+            Chi tiết đơn hàng #@Model.OrderID
+        </h2>
+
+        <h4 class="section-title">Thông tin đơn hàng</h4>
+
         <dl class="dl-horizontal">
             <dt>Loại đơn hàng</dt>
             <dd>
-                @(Model.OrderType == "DineIn"
-                    ? "Dùng tại quán" : "Mang đi")
+                @(Model.OrderType == "DineIn" ? "Dùng tại quán" : "Mang đi")
             </dd>
 
             <dt>Trạng thái</dt>
@@ -65,71 +111,69 @@
 
             <dt>Nhân viên</dt>
             <dd>
-                @(Model.Staff != null
-                    ? Model.Staff.FullName : "")
+                @(Model.Staff != null ? Model.Staff.FullName : "")
             </dd>
         </dl>
+
+        <h4 class="section-title">Danh sách sản phẩm</h4>
+
+        <table class="table table-bordered table-striped">
+            <thead>
+                <tr>
+                    <th>Mã chi tiết</th>
+                    <th>Sản phẩm</th>
+                    <th>Số lượng</th>
+                    <th>Đơn giá</th>
+                    <th>Thành tiền</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @foreach (var item in Model.OrderDetails)
+                {
+                    decimal subTotal = item.Quantity * item.UnitPrice;
+                    totalAmount += subTotal;
+
+                    <tr>
+                        <td>@item.OrderDetailID</td>
+                        <td>
+                            @(item.Product != null
+                                ? item.Product.ProductName : "Không xác định")
+                        </td>
+                        <td>@item.Quantity</td>
+                        <td>@item.UnitPrice.ToString("N0") đ</td>
+                        <td>@subTotal.ToString("N0") đ</td>
+                    </tr>
+                }
+
+                @if (!Model.OrderDetails.Any())
+                {
+                    <tr>
+                        <td colspan="5" class="text-center">
+                            Đơn hàng chưa có sản phẩm.
+                        </td>
+                    </tr>
+                }
+            </tbody>
+
+            <tfoot>
+                <tr>
+                    <th colspan="4" class="text-right">Tổng tiền:</th>
+                    <th class="total">
+                        @totalAmount.ToString("N0") đ
+                    </th>
+                </tr>
+            </tfoot>
+        </table>
+
+        <div>
+            @Html.ActionLink("Chỉnh sửa", "Edit",
+                     new { id = Model.OrderID },
+                     new { @class = "btn btn-orange" })
+
+            @Html.ActionLink("Quay lại danh sách", "Index",
+                     null, new { @class = "btn btn-default" })
+        </div>
+
     </div>
 </div>
-
-<h3>Danh sách sản phẩm</h3>
-
-<table class="table table-bordered table-striped">
-    <thead>
-        <tr>
-            <th>Mã chi tiết</th>
-            <th>Sản phẩm</th>
-            <th>Số lượng</th>
-            <th>Đơn giá</th>
-            <th>Thành tiền</th>
-        </tr>
-    </thead>
-
-    <tbody>
-        @foreach (var item in Model.OrderDetails)
-        {
-            decimal subTotal = item.Quantity * item.UnitPrice;
-            totalAmount += subTotal;
-
-            <tr>
-                <td>@item.OrderDetailID</td>
-
-                <td>
-                    @(item.Product != null
-                        ? item.Product.ProductName : "Không xác định")
-                </td>
-
-                <td>@item.Quantity</td>
-
-                <td>@item.UnitPrice.ToString("N0") đ</td>
-
-                <td>@subTotal.ToString("N0") đ</td>
-            </tr>
-        }
-
-        @if (!Model.OrderDetails.Any())
-        {
-            <tr>
-                <td colspan="5" class="text-center">
-                    Đơn hàng chưa có sản phẩm.
-                </td>
-            </tr>
-        }
-    </tbody>
-
-    <tfoot>
-        <tr>
-            <th colspan="4" class="text-right">Tổng tiền:</th>
-            <th>@totalAmount.ToString("N0") đ</th>
-        </tr>
-    </tfoot>
-</table>
-
-<p>
-    @Html.ActionLink("Chỉnh sửa", "Edit",
-            new { id = Model.OrderID },
-            new { @class = "btn btn-primary" })
-
-    @Html.ActionLink("Quay lại danh sách", "Index",
-            null, new { @class = "btn btn-default" })
-</p>

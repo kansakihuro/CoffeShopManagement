@@ -1,38 +1,124 @@
-﻿@model CoffeShopManagement.Models.Area
+﻿
+@model CoffeShopManagement.Models.Area
 
 @{
-    ViewBag.Title = "Create";
+    ViewBag.Title = "Thêm khu vực";
 }
 
-<h2>Create</h2>
+<style>
+    .create-container {
+        background: #f8f3eb;
+        padding: 35px 15px;
+        border-radius: 12px;
+        margin-top: 20px;
+    }
 
+    .create-box {
+        background: white;
+        max-width: 700px;
+        margin: auto;
+        padding: 35px;
+        border-radius: 12px;
+        box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+    }
 
-@using (Html.BeginForm()) 
-{
-    @Html.AntiForgeryToken()
-    
-    <div class="form-horizontal">
-        <h4>Area</h4>
-        <hr />
-        @Html.ValidationSummary(true, "", new { @class = "text-danger" })
-        <div class="form-group">
-            @Html.LabelFor(model => model.AreaName, htmlAttributes: new { @class = "control-label col-md-2" })
-            <div class="col-md-10">
-                @Html.EditorFor(model => model.AreaName, new { htmlAttributes = new { @class = "form-control" } })
-                @Html.ValidationMessageFor(model => model.AreaName, "", new { @class = "text-danger" })
+    .create-title {
+        color: #5c4033;
+        font-weight: bold;
+        text-align: center;
+        margin-bottom: 10px;
+    }
+
+    .create-subtitle {
+        color: #888;
+        text-align: center;
+        margin-bottom: 30px;
+    }
+
+    .form-group {
+        margin-bottom: 25px;
+    }
+
+    .control-label {
+        color: #5c4033;
+        font-weight: bold;
+        margin-bottom: 8px;
+    }
+
+    .form-control {
+        height: 42px;
+        border: 1px solid #d6c5b8;
+        border-radius: 7px;
+        box-shadow: none;
+    }
+
+        .form-control:focus {
+            border-color: #795548;
+            box-shadow: 0 0 5px rgba(121,85,72,0.2);
+        }
+
+    .btn-coffee {
+        background: #795548;
+        color: white;
+        border: none;
+        padding: 9px 22px;
+        border-radius: 6px;
+    }
+
+        .btn-coffee:hover {
+            background: #5c4033;
+            color: white;
+        }
+
+    .btn-back {
+        color: #795548;
+        border: 1px solid #795548;
+        background: white;
+        padding: 9px 22px;
+        border-radius: 6px;
+        margin-left: 5px;
+    }
+
+        .btn-back:hover {
+            background: #f8f3eb;
+            color: #5c4033;
+        }
+</style>
+
+<div class="container create-container">
+    <div class="create-box">
+
+        <h2 class="create-title">Thêm khu vực</h2>
+        <p class="create-subtitle">Nhập thông tin khu vực mới</p>
+
+        @using (Html.BeginForm())
+        {
+            @Html.AntiForgeryToken()
+
+            @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+
+            <div class="form-group">
+                @Html.LabelFor(model => model.AreaName, "Tên khu vực",
+                         new { @class = "control-label" })
+
+                @Html.EditorFor(model => model.AreaName,
+                         new { htmlAttributes = new { @class = "form-control", placeholder = "Nhập tên khu vực" } })
+
+                @Html.ValidationMessageFor(model => model.AreaName, "",
+                         new { @class = "text-danger" })
             </div>
-        </div>
 
-        <div class="form-group">
-            <div class="col-md-offset-2 col-md-10">
-                <input type="submit" value="Create" class="btn btn-default" />
-            </div>
-        </div>
+            <hr />
+
+            <button type="submit" class="btn btn-coffee">
+                Thêm khu vực
+            </button>
+
+            @Html.ActionLink("Quay lại", "Index", null,
+                     new { @class = "btn btn-back" })
+        }
+
     </div>
-}
-
-<div>
-    @Html.ActionLink("Back to List", "Index")
 </div>
 
 @section Scripts {

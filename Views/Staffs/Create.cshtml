@@ -1,72 +1,220 @@
-﻿@model CoffeShopManagement.Models.Staff
+﻿
+@model CoffeShopManagement.Models.Staff
 
 @{
-    ViewBag.Title = "Create";
+    ViewBag.Title = "Thêm nhân viên";
 }
 
-<h2>Create</h2>
+<style>
+    .staff-create-page {
+        min-height: 85vh;
+        padding: 45px 20px;
+        background: #f5f6fa;
+    }
 
+    .staff-create-card {
+        max-width: 650px;
+        margin: 0 auto;
+        padding: 35px 40px;
+        background: #fff;
+        border-radius: 15px;
+        box-shadow: 0 5px 25px rgba(0,0,0,0.07);
+    }
 
-@using (Html.BeginForm()) 
-{
-    @Html.AntiForgeryToken()
-    
-    <div class="form-horizontal">
-        <h4>Staff</h4>
-        <hr />
-        @Html.ValidationSummary(true, "", new { @class = "text-danger" })
-        <div class="form-group">
-            @Html.LabelFor(model => model.FullName, htmlAttributes: new { @class = "control-label col-md-2" })
-            <div class="col-md-10">
-                @Html.EditorFor(model => model.FullName, new { htmlAttributes = new { @class = "form-control" } })
+    .staff-create-title {
+        margin: 0 0 8px;
+        color: #263445;
+        font-size: 28px;
+        font-weight: 700;
+    }
+
+    .staff-create-subtitle {
+        margin-bottom: 28px;
+        color: #8993a4;
+        font-size: 14px;
+    }
+
+    .staff-form-group {
+        margin-bottom: 20px;
+    }
+
+        .staff-form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #344054;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .staff-form-group .form-control {
+            width: 100%;
+            height: 45px;
+            padding: 10px 14px;
+            border: 1px solid #dce1e8;
+            border-radius: 8px;
+            box-shadow: none;
+            font-size: 14px;
+            transition: 0.2s;
+        }
+
+            .staff-form-group .form-control:focus {
+                border-color: #d97736;
+                box-shadow: 0 0 0 3px rgba(217,119,54,0.12);
+            }
+
+    .staff-active {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin: 8px 0 25px;
+        color: #344054;
+    }
+
+        .staff-active input {
+            width: 18px;
+            height: 18px;
+            accent-color: #d97736;
+            cursor: pointer;
+        }
+
+    .staff-buttons {
+        display: flex;
+        gap: 12px;
+        margin-top: 28px;
+    }
+
+    .btn-staff-create {
+        padding: 11px 25px;
+        border: none;
+        border-radius: 8px;
+        background: #d97736;
+        color: white;
+        font-weight: 600;
+        transition: 0.2s;
+    }
+
+        .btn-staff-create:hover {
+            background: #bd642b;
+            color: white;
+        }
+
+    .btn-staff-back {
+        display: inline-block;
+        padding: 11px 25px;
+        border: 1px solid #dce1e8;
+        border-radius: 8px;
+        color: #475467;
+        text-decoration: none;
+        font-weight: 600;
+        transition: 0.2s;
+    }
+
+        .btn-staff-back:hover {
+            background: #f2f4f7;
+            color: #263445;
+            text-decoration: none;
+        }
+
+    .staff-create-card .text-danger {
+        display: block;
+        margin-top: 5px;
+        font-size: 12px;
+    }
+
+    @@media (max-width: 576px) {
+        .staff-create-card {
+            padding: 25px 20px;
+        }
+
+        .staff-buttons {
+            flex-direction: column;
+        }
+
+            .staff-buttons button,
+            .staff-buttons a {
+                text-align: center;
+            }
+    }
+</style>
+
+<div class="staff-create-page">
+    <div class="staff-create-card">
+
+        <h2 class="staff-create-title">Thêm nhân viên</h2>
+        <p class="staff-create-subtitle">
+            Nhập thông tin để tạo hồ sơ nhân viên mới
+        </p>
+
+        @using (Html.BeginForm())
+        {
+            @Html.AntiForgeryToken()
+
+            @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+
+            <div class="staff-form-group">
+                @Html.LabelFor(model => model.FullName, "Họ và tên")
+                @Html.EditorFor(model => model.FullName,
+                         new { htmlAttributes = new { @class = "form-control", placeholder = "Nhập họ và tên nhân viên" } })
                 @Html.ValidationMessageFor(model => model.FullName, "", new { @class = "text-danger" })
             </div>
-        </div>
 
-        <div class="form-group">
-            @Html.LabelFor(model => model.Phone, htmlAttributes: new { @class = "control-label col-md-2" })
-            <div class="col-md-10">
-                @Html.EditorFor(model => model.Phone, new { htmlAttributes = new { @class = "form-control" } })
+            <div class="staff-form-group">
+                @Html.LabelFor(model => model.Phone, "Số điện thoại")
+                @Html.EditorFor(model => model.Phone,
+                         new { htmlAttributes = new { @class = "form-control", placeholder = "Nhập số điện thoại" } })
                 @Html.ValidationMessageFor(model => model.Phone, "", new { @class = "text-danger" })
             </div>
-        </div>
 
-        <div class="form-group">
-            @Html.LabelFor(model => model.Email, htmlAttributes: new { @class = "control-label col-md-2" })
-            <div class="col-md-10">
-                @Html.EditorFor(model => model.Email, new { htmlAttributes = new { @class = "form-control" } })
+            <div class="staff-form-group">
+                @Html.LabelFor(model => model.Email, "Email")
+                @Html.EditorFor(model => model.Email,
+                         new { htmlAttributes = new { @class = "form-control", placeholder = "Nhập địa chỉ email" } })
                 @Html.ValidationMessageFor(model => model.Email, "", new { @class = "text-danger" })
             </div>
-        </div>
 
-        <div class="form-group">
-            @Html.LabelFor(model => model.RoleName, htmlAttributes: new { @class = "control-label col-md-2" })
-            <div class="col-md-10">
-                @Html.EditorFor(model => model.RoleName, new { htmlAttributes = new { @class = "form-control" } })
+            <div class="staff-form-group">
+                @Html.LabelFor(model => model.RoleName, "Chức vụ")
+
+                @Html.DropDownListFor(
+                        model => model.RoleName,
+                        new SelectList(
+                            new[]
+                            {
+                new { Value = "Staff", Text = "Nhân viên" },
+                new { Value = "Manager", Text = "Quản lý" },
+                new { Value = "Admin", Text = "Quản trị viên" }
+                            },
+                            "Value",
+                            "Text",
+                            Model == null ? "Staff" : Model.RoleName ?? "Staff"
+                        ),
+                        new { @class = "form-control" }
+                    )
+
                 @Html.ValidationMessageFor(model => model.RoleName, "", new { @class = "text-danger" })
             </div>
-        </div>
 
-        <div class="form-group">
-            @Html.LabelFor(model => model.IsActive, htmlAttributes: new { @class = "control-label col-md-2" })
-            <div class="col-md-10">
-                <div class="checkbox">
+            <div class="staff-form-group">
+                @Html.LabelFor(model => model.IsActive, "Trạng thái")
+
+                <div class="staff-active">
                     @Html.EditorFor(model => model.IsActive)
-                    @Html.ValidationMessageFor(model => model.IsActive, "", new { @class = "text-danger" })
+                    <span>Đang hoạt động</span>
                 </div>
-            </div>
-        </div>
 
-        <div class="form-group">
-            <div class="col-md-offset-2 col-md-10">
-                <input type="submit" value="Create" class="btn btn-default" />
+                @Html.ValidationMessageFor(model => model.IsActive, "", new { @class = "text-danger" })
             </div>
-        </div>
+
+            <div class="staff-buttons">
+                <button type="submit" class="btn-staff-create">
+                    <i class="glyphicon glyphicon-plus"></i> Thêm nhân viên
+                </button>
+
+                @Html.ActionLink("Quay lại danh sách", "Index",
+                         null, new { @class = "btn-staff-back" })
+            </div>
+        }
     </div>
-}
-
-<div>
-    @Html.ActionLink("Back to List", "Index")
 </div>
 
 @section Scripts {

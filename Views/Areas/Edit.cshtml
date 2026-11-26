@@ -1,40 +1,126 @@
-﻿@model CoffeShopManagement.Models.Area
+﻿
+@model CoffeShopManagement.Models.Area
 
 @{
-    ViewBag.Title = "Edit";
+    ViewBag.Title = "Chỉnh sửa khu vực";
 }
 
-<h2>Edit</h2>
+<style>
+    .edit-container {
+        background: #f8f3eb;
+        padding: 35px 15px;
+        border-radius: 12px;
+        margin-top: 20px;
+    }
 
+    .edit-box {
+        background: white;
+        padding: 35px;
+        border-radius: 15px;
+        max-width: 700px;
+        margin: auto;
+        box-shadow: 0 4px 15px rgba(80, 50, 30, 0.12);
+    }
 
-@using (Html.BeginForm())
-{
-    @Html.AntiForgeryToken()
-    
-    <div class="form-horizontal">
-        <h4>Area</h4>
-        <hr />
-        @Html.ValidationSummary(true, "", new { @class = "text-danger" })
-        @Html.HiddenFor(model => model.AreaID)
+    .edit-title {
+        color: #795548;
+        font-weight: bold;
+        text-align: center;
+        margin-bottom: 10px;
+    }
 
-        <div class="form-group">
-            @Html.LabelFor(model => model.AreaName, htmlAttributes: new { @class = "control-label col-md-2" })
-            <div class="col-md-10">
-                @Html.EditorFor(model => model.AreaName, new { htmlAttributes = new { @class = "form-control" } })
-                @Html.ValidationMessageFor(model => model.AreaName, "", new { @class = "text-danger" })
-            </div>
-        </div>
+    .edit-subtitle {
+        color: #999;
+        text-align: center;
+        margin-bottom: 30px;
+    }
 
-        <div class="form-group">
-            <div class="col-md-offset-2 col-md-10">
-                <input type="submit" value="Save" class="btn btn-default" />
-            </div>
+    .form-group {
+        margin-bottom: 25px;
+    }
+
+        .form-group label {
+            color: #5d4037;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+    .form-control {
+        height: 42px;
+        border-radius: 7px;
+        border: 1px solid #ddd0c5;
+        box-shadow: none;
+    }
+
+        .form-control:focus {
+            border-color: #a1887f;
+            box-shadow: 0 0 5px rgba(121, 85, 72, 0.2);
+        }
+
+    .btn-coffee {
+        background: #795548;
+        color: white;
+        border: none;
+        padding: 10px 22px;
+        border-radius: 7px;
+    }
+
+        .btn-coffee:hover {
+            background: #5d4037;
+            color: white;
+        }
+
+    .btn-back {
+        background: white;
+        color: #795548;
+        border: 1px solid #795548;
+        padding: 9px 20px;
+        border-radius: 7px;
+        margin-left: 5px;
+    }
+
+        .btn-back:hover {
+            background: #f8f3eb;
+            color: #5d4037;
+        }
+</style>
+
+<div class="container">
+    <div class="edit-container">
+        <div class="edit-box">
+
+            <h2 class="edit-title">Chỉnh sửa khu vực</h2>
+            <p class="edit-subtitle">Cập nhật thông tin khu vực</p>
+
+            @using (Html.BeginForm())
+            {
+                @Html.AntiForgeryToken()
+                @Html.HiddenFor(model => model.AreaID)
+
+                @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+
+                <div class="form-group">
+                    @Html.LabelFor(model => model.AreaName, "Tên khu vực")
+                    @Html.EditorFor(model => model.AreaName,
+                             new { htmlAttributes = new { @class = "form-control", placeholder = "Nhập tên khu vực" } })
+                    @Html.ValidationMessageFor(model => model.AreaName, "",
+                             new { @class = "text-danger" })
+                </div>
+
+                <hr />
+
+                <div class="text-center">
+                    <button type="submit" class="btn btn-coffee">
+                        Lưu thay đổi
+                    </button>
+
+                    @Html.ActionLink("Quay lại", "Index", null,
+                             new { @class = "btn btn-back" })
+                </div>
+            }
+
         </div>
     </div>
-}
-
-<div>
-    @Html.ActionLink("Back to List", "Index")
 </div>
 
 @section Scripts {

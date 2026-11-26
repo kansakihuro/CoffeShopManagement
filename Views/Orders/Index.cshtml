@@ -5,154 +5,248 @@
     ViewBag.Title = "Quản lý đơn hàng";
 }
 
-<h2>Quản lý đơn hàng</h2>
+<style>
+    .order-container {
+        background: #f8f3eb;
+        padding: 25px;
+        border-radius: 12px;
+        margin-top: 20px;
+    }
 
-<p>
-    @Html.ActionLink(" + Tạo đơn hàng mới", "Create",
-            null, new { @class = "btn btn-primary" })
-</p>
+    .order-title {
+        color: #5c4033;
+        font-weight: bold;
+        margin-bottom: 22px;
+    }
 
-<!-- Tìm kiếm và lọc -->
-@using (Html.BeginForm("Index", "Orders", FormMethod.Get))
-{
-    <div class="row" style="margin-bottom: 20px;">
+    .filter-box {
+        background: white;
+        padding: 20px;
+        border-radius: 10px;
+        margin-bottom: 22px;
+        box-shadow: 0 2px 7px rgba(0,0,0,0.06);
+    }
 
-        <div class="col-md-3">
-            <label>Mã đơn hàng</label>
-            <input type="text" name="searchString"
-                   value="@ViewBag.SearchString"
-                   class="form-control"
-                   placeholder="Nhập mã đơn..." />
-        </div>
+        .filter-box label {
+            color: #5c4033;
+            font-weight: bold;
+        }
 
-        <div class="col-md-3">
-            <label>Trạng thái</label>
-            <select name="orderStatus" class="form-control">
-                <option value="">-- Tất cả trạng thái --</option>
-                <option value="New"
-                        @(ViewBag.OrderStatus == "New" ? "selected" : "")>
-                    Mới
-                </option>
-                <option value="Preparing"
-                        @(ViewBag.OrderStatus == "Preparing" ? "selected" : "")>
-                    Đang chuẩn bị
-                </option>
-                <option value="Completed"
-                        @(ViewBag.OrderStatus == "Completed" ? "selected" : "")>
-                    Hoàn thành
-                </option>
-                <option value="Cancelled"
-                        @(ViewBag.OrderStatus == "Cancelled" ? "selected" : "")>
-                    Đã hủy
-                </option>
-            </select>
-        </div>
+    .form-control {
+        border-radius: 6px;
+        border: 1px solid #d6c5b8;
+        box-shadow: none;
+    }
 
-        <div class="col-md-3">
-            <label>Loại đơn hàng</label>
-            <select name="orderType" class="form-control">
-                <option value="">-- Tất cả loại đơn --</option>
-                <option value="DineIn"
-                        @(ViewBag.OrderType == "DineIn" ? "selected" : "")>
-                    Dùng tại quán
-                </option>
-                <option value="TakeAway"
-                        @(ViewBag.OrderType == "TakeAway" ? "selected" : "")>
-                    Mang đi
-                </option>
-            </select>
-        </div>
+        .form-control:focus {
+            border-color: #795548;
+            box-shadow: 0 0 5px rgba(121,85,72,0.2);
+        }
 
-        <div class="col-md-3" style="padding-top: 25px;">
-            <button type="submit" class="btn btn-success">
-                Tìm kiếm
-            </button>
+    .btn-coffee {
+        background: #795548;
+        color: white;
+        border: none;
+        border-radius: 6px;
+        padding: 8px 16px;
+    }
 
-            @Html.ActionLink("Làm mới", "Index",
-                     null, new { @class = "btn btn-default" })
-        </div>
+        .btn-coffee:hover {
+            background: #5c4033;
+            color: white;
+        }
+
+    .btn-reset {
+        background: white;
+        color: #795548;
+        border: 1px solid #795548;
+        border-radius: 6px;
+        padding: 8px 16px;
+    }
+
+        .btn-reset:hover {
+            background: #f8f3eb;
+            color: #5c4033;
+        }
+
+    .order-table {
+        background: white;
+        border-radius: 10px;
+        overflow: hidden;
+        box-shadow: 0 2px 7px rgba(0,0,0,0.06);
+    }
+
+        .order-table thead {
+            background: #795548;
+            color: white;
+        }
+
+        .order-table th,
+        .order-table td {
+            text-align: center;
+            vertical-align: middle !important;
+            padding: 12px 8px !important;
+        }
+
+        .order-table tbody tr:hover {
+            background: #f8f3eb;
+        }
+
+    .btn-action {
+        margin: 2px;
+        border-radius: 5px;
+        padding: 5px 9px;
+    }
+
+    .empty-message {
+        text-align: center;
+        color: #888;
+        padding: 25px;
+        background: white;
+    }
+</style>
+
+<div class="container order-container">
+
+    <h2 class="order-title">Quản lý đơn hàng</h2>
+
+    <div class="filter-box">
+
+        @using (Html.BeginForm("Index", "Orders", FormMethod.Get))
+        {
+            <div class="row">
+
+                <div class="col-md-4">
+                    <label>Mã đơn hàng</label>
+                    @Html.TextBox("searchString", Request.QueryString["searchString"],
+                             new { @class = "form-control", placeholder = "Nhập mã đơn hàng..." })
+                </div>
+
+                <div class="col-md-4">
+                    <label>Trạng thái đơn hàng</label>
+                    @Html.DropDownList("orderStatus",
+                             new SelectList(new[]
+                             {
+                            new { Value = "", Text = "Tất cả trạng thái" },
+                            new { Value = "New", Text = "Mới" },
+                            new { Value = "Preparing", Text = "Đang chuẩn bị" },
+                            new { Value = "Completed", Text = "Hoàn thành" },
+                            new { Value = "Cancelled", Text = "Đã hủy" }
+                         }, "Value", "Text", Request.QueryString["orderStatus"]),
+                             new { @class = "form-control" })
+                </div>
+
+                <div class="col-md-4">
+                    <label>Loại đơn hàng</label>
+                    @Html.DropDownList("orderType",
+                             new SelectList(new[]
+                             {
+                            new { Value = "", Text = "Tất cả loại đơn" },
+                            new { Value = "DineIn", Text = "Tại quán" },
+                            new { Value = "TakeAway", Text = "Mang đi" }
+                         }, "Value", "Text", Request.QueryString["orderType"]),
+                             new { @class = "form-control" })
+                </div>
+
+            </div>
+
+            <div style="margin-top: 18px;">
+                <button type="submit" class="btn btn-coffee">
+                    <i class="glyphicon glyphicon-search"></i> Tìm kiếm
+                </button>
+
+                @Html.ActionLink("Làm mới", "Index", null,
+                         new { @class = "btn btn-reset" })
+
+                @Html.ActionLink("+ Thêm đơn hàng", "Create", null,
+                         new { @class = "btn btn-coffee", style = "float:right;" })
+            </div>
+        }
 
     </div>
-}
 
-<!-- Danh sách đơn hàng -->
-<table class="table table-bordered table-striped">
-    <thead>
-        <tr>
-            <th>Mã đơn</th>
-            <th>Loại đơn</th>
-            <th>Trạng thái</th>
-            <th>Ngày tạo</th>
-            <th>Ngày hoàn thành</th>
-            <th>Ghi chú</th>
-            <th>Bàn</th>
-            <th>Nhân viên</th>
-            <th>Thao tác</th>
-        </tr>
-    </thead>
+    <div class="table-responsive order-table">
 
-    <tbody>
-        @foreach (var item in Model)
-        {
-            <tr>
-                <td>@item.OrderID</td>
+        <table class="table table-bordered table-striped" style="margin-bottom:0;">
 
-                <td>
-                    @(item.OrderType == "DineIn"
-                        ? "Dùng tại quán" : "Mang đi")
-                </td>
+            <thead>
+                <tr>
+                    <th>Mã đơn</th>
+                    <th>Loại đơn</th>
+                    <th>Trạng thái</th>
+                    <th>Ngày tạo</th>
+                    <th>Ngày hoàn thành</th>
+                    <th>Ghi chú</th>
+                    <th>Bàn</th>
+                    <th>Nhân viên</th>
+                    <th>Thao tác</th>
+                </tr>
+            </thead>
 
-                <td>
-                    @switch (item.OrderStatus)
+            <tbody>
+
+                @if (Model != null && Model.Any())
+                {
+                    foreach (var item in Model)
                     {
-                        case "New":
-                            @:Mới
-                            break;
-                        case "Preparing":
-                            @:Đang chuẩn bị
-                            break;
-                        case "Completed":
-                            @:Hoàn thành
-                            break;
-                        case "Cancelled":
-                            @:Đã hủy
-                            break;
-                        default:
-                            @item.OrderStatus
-                            break;
+                        <tr>
+                            <td>@item.OrderID</td>
+
+                            <td>
+                                @(item.OrderType == "DineIn" ? "Tại quán" : "Mang đi")
+                            </td>
+
+                            <td>
+                                @(item.OrderStatus == "New" ? "Mới" :
+                                  item.OrderStatus == "Preparing" ? "Đang chuẩn bị" :
+                                  item.OrderStatus == "Completed" ? "Hoàn thành" :
+                                  item.OrderStatus == "Cancelled" ? "Đã hủy" : item.OrderStatus)
+                            </td>
+
+                            <td>
+                                @item.CreatedAt.ToString("dd/MM/yyyy HH:mm")
+                            </td>
+
+                            <td>
+                                @item.CompletedAt
+                            </td>
+
+                            <td>@item.Notes</td>
+
+                            <td>
+                                @(item.CafeTable != null ? item.CafeTable.TableName : "Không có bàn")
+                            </td>
+
+                            <td>
+                                @(item.Staff != null ? item.Staff.FullName : "")
+                            </td>
+
+                            <td>
+                                @Html.ActionLink("Sửa", "Edit", new { id = item.OrderID },
+                                         new { @class = "btn btn-warning btn-sm btn-action" })
+
+                                @Html.ActionLink("Chi tiết", "Details", new { id = item.OrderID },
+                                         new { @class = "btn btn-info btn-sm btn-action" })
+
+                                @Html.ActionLink("Xóa", "Delete", new { id = item.OrderID },
+                                         new { @class = "btn btn-danger btn-sm btn-action" })
+                            </td>
+                        </tr>
                     }
-                </td>
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="9" class="empty-message">
+                            Không tìm thấy đơn hàng phù hợp.
+                        </td>
+                    </tr>
+                }
 
-                <td>@Html.DisplayFor(modelItem => item.CreatedAt)</td>
+            </tbody>
 
-                <td>@Html.DisplayFor(modelItem => item.CompletedAt)</td>
+        </table>
 
-                <td>@Html.DisplayFor(modelItem => item.Notes)</td>
+    </div>
 
-                <td>
-                    @(item.CafeTable != null
-                        ? item.CafeTable.TableName : "Không có bàn")
-                </td>
-
-                <td>
-                    @(item.Staff != null
-                        ? item.Staff.FullName : "")
-                </td>
-
-                <td>
-                    @Html.ActionLink("Sửa", "Edit",
-                             new { id = item.OrderID }) |
-                    @Html.ActionLink("Chi tiết", "Details",
-                             new { id = item.OrderID }) |
-                    @Html.ActionLink("Xóa", "Delete",
-                             new { id = item.OrderID })
-                </td>
-            </tr>
-        }
-    </tbody>
-</table>
-
-@if (!Model.Any())
-{
-    <p class="text-danger">Không tìm thấy đơn hàng phù hợp.</p>
-}
+</div>

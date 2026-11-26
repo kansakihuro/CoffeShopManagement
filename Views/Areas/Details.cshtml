@@ -1,26 +1,109 @@
-﻿@model CoffeShopManagement.Models.Area
+﻿
+@model CoffeShopManagement.Models.Area
 
 @{
-    ViewBag.Title = "Details";
+    ViewBag.Title = "Chi tiết khu vực";
 }
 
-<h2>Details</h2>
+<style>
+    .details-container {
+        background: #f8f3eb;
+        padding: 35px 15px;
+        border-radius: 12px;
+        margin-top: 20px;
+    }
 
-<div>
-    <h4>Area</h4>
-    <hr />
-    <dl class="dl-horizontal">
-        <dt>
-            @Html.DisplayNameFor(model => model.AreaName)
-        </dt>
+    .details-box {
+        background: white;
+        max-width: 700px;
+        margin: auto;
+        padding: 35px;
+        border-radius: 12px;
+        box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+    }
 
-        <dd>
-            @Html.DisplayFor(model => model.AreaName)
-        </dd>
+    .details-title {
+        color: #5c4033;
+        font-weight: bold;
+        text-align: center;
+        margin-bottom: 10px;
+    }
 
-    </dl>
+    .details-subtitle {
+        color: #888;
+        text-align: center;
+        margin-bottom: 30px;
+    }
+
+    .info-row {
+        padding: 18px 15px;
+        background: #f8f3eb;
+        border-radius: 8px;
+        margin-bottom: 20px;
+    }
+
+    .info-label {
+        color: #795548;
+        font-weight: bold;
+        margin-bottom: 8px;
+    }
+
+    .info-value {
+        color: #333;
+        font-size: 16px;
+    }
+
+    .btn-coffee {
+        background: #795548;
+        color: white;
+        border: none;
+        padding: 9px 22px;
+        border-radius: 6px;
+    }
+
+        .btn-coffee:hover {
+            background: #5c4033;
+            color: white;
+        }
+
+    .btn-back {
+        color: #795548;
+        border: 1px solid #795548;
+        background: white;
+        padding: 9px 22px;
+        border-radius: 6px;
+        margin-left: 5px;
+    }
+
+        .btn-back:hover {
+            background: #f8f3eb;
+            color: #5c4033;
+        }
+</style>
+
+<div class="container details-container">
+    <div class="details-box">
+
+        <h2 class="details-title">Chi tiết khu vực</h2>
+        <p class="details-subtitle">Thông tin khu vực đang quản lý</p>
+
+        <div class="info-row">
+            <div class="info-label">Mã khu vực</div>
+            <div class="info-value">@Model.AreaID</div>
+        </div>
+
+        <div class="info-row">
+            <div class="info-label">Tên khu vực</div>
+            <div class="info-value">@Html.DisplayFor(model => model.AreaName)</div>
+        </div>
+
+        <hr />
+
+        @Html.ActionLink("Chỉnh sửa", "Edit", new { id = Model.AreaID },
+                 new { @class = "btn btn-coffee" })
+
+        @Html.ActionLink("Quay lại", "Index", null,
+                 new { @class = "btn btn-back" })
+
+    </div>
 </div>
-<p>
-    @Html.ActionLink("Edit", "Edit", new { id = Model.AreaID }) |
-    @Html.ActionLink("Back to List", "Index")
-</p>

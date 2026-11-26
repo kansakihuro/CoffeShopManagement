@@ -5,86 +5,151 @@
     ViewBag.Title = "Quản lý bàn";
 }
 
-<div style="background-color: #f8f3eb; padding: 25px; border-radius: 12px;">
-
-    <h2 style="color: #5c4033; font-weight: bold;">Quản lý bàn</h2>
-
-    <p>
-        @Html.ActionLink("＋ Thêm bàn mới", "Create", null,
-            new { @class = "btn", style = "background-color: #795548; color: white; border-radius: 6px; padding: 8px 15px;" })
-    </p>
-
-    @using (Html.BeginForm("Index", "CafeTables", FormMethod.Get))
-    {
-        <div style="display: flex; gap: 8px; margin: 18px 0;">
-            <input type="text"
-                   name="searchString"
-                   placeholder="Tìm theo tên bàn, trạng thái hoặc khu vực..."
-                   class="form-control"
-                   style="max-width: 400px;"
-                   value="@Request.QueryString["searchString"]" />
-
-            <button type="submit"
-                    class="btn"
-                    style="background-color: #795548; color: white;">
-                Tìm kiếm
-            </button>
-
-            @Html.ActionLink("Xóa lọc", "Index", null,
-                new { @class = "btn btn-default" })
-        </div>
+<style>
+    .table-box {
+        background: white;
+        padding: 25px;
+        border-radius: 12px;
+        margin: 20px auto;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
     }
 
-    <table class="table table-bordered table-hover" style="background-color: white;">
-        <thead style="background-color: #795548; color: white;">
-            <tr>
-                <th>Tên bàn</th>
-                <th>Trạng thái</th>
-                <th>Khu vực</th>
-                <th>Thao tác</th>
-            </tr>
-        </thead>
+    .table-title {
+        color: #795548;
+        font-weight: bold;
+        margin-bottom: 20px;
+    }
 
-        <tbody>
-            @foreach (var item in Model)
-            {
-                <tr>
-                    <td>@Html.DisplayFor(modelItem => item.TableName)</td>
-                    <td>
-                        @if (item.TableStatus == "Available")
-                        {
-                            <span style="background-color: #d4edda;
-                     color: #155724;
-                     padding: 5px 12px;
-                     border-radius: 15px;
-                     font-weight: bold;">
-                                Còn trống
-                            </span>
-                        }
-                        else if (item.TableStatus == "Occupied")
-                        {
-                            <span style="background-color: #f8d7da;
-                     color: #721c24;
-                     padding: 5px 12px;
-                     border-radius: 15px;
-                     font-weight: bold;">
-                                Đang sử dụng
-                            </span>
-                        }
-                        else
-                        {
-                            @item.TableStatus
-                        }
-                    </td>
-                    <td>@Html.DisplayFor(modelItem => item.Area.AreaName)</td>
-                    <td>
-                        @Html.ActionLink("Sửa", "Edit", new { id = item.TableID }) |
-                        @Html.ActionLink("Chi tiết", "Details", new { id = item.TableID }) |
-                        @Html.ActionLink("Xóa", "Delete", new { id = item.TableID })
-                    </td>
-                </tr>
-            }
-        </tbody>
-    </table>
+    .search-box {
+        background: #f8f3eb;
+        padding: 15px;
+        border-radius: 8px;
+        margin: 20px 0;
+    }
 
+    .table th {
+        background: #795548;
+        color: white;
+        text-align: center;
+    }
+
+    .table td {
+        vertical-align: middle !important;
+    }
+
+    .btn-coffee {
+        background: #795548;
+        color: white;
+        border: none;
+    }
+
+        .btn-coffee:hover {
+            background: #5d4037;
+            color: white;
+        }
+</style>
+
+<div class="container">
+    <div class="table-box">
+
+        <h2 class="table-title">Quản lý bàn</h2>
+
+        <p>
+            @Html.ActionLink("+ Thêm bàn mới", "Create", null,
+                     new { @class = "btn btn-coffee" })
+        </p>
+
+        @using (Html.BeginForm("Index", "CafeTables", FormMethod.Get))
+        {
+            <div class="search-box">
+                <label>Tìm kiếm bàn</label>
+
+                <div class="row">
+                    <div class="col-md-8">
+                        <input type="text" name="searchString"
+                               value="@Request.QueryString["searchString"]"
+                               placeholder="Tên bàn, trạng thái hoặc khu vực..."
+                               class="form-control" />
+                    </div>
+
+                    <div class="col-md-4">
+                        <button type="submit" class="btn btn-coffee">
+                            Tìm kiếm
+                        </button>
+
+                        @Html.ActionLink("Xóa lọc", "Index", null,
+                                new
+                                {
+                                    @class = "btn",
+                                    style = "background:#fff; color:#795548; border:1px solid #795548; margin-left:5px;"
+                                })
+                    </div>
+                </div>
+            </div>
+        }
+
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover">
+                <thead>
+                    <tr>
+                        <th>Tên bàn</th>
+                        <th>Trạng thái</th>
+                        <th>Khu vực</th>
+                        <th>Thao tác</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>@item.TableName</td>
+
+                            <td class="text-center">
+                                @if (item.TableStatus == "Available")
+                                {
+                                    <span style="background:#d4edda; color:#155724; padding:5px 12px; border-radius:15px;">
+                                        Còn trống
+                                    </span>
+                                }
+                                else if (item.TableStatus == "Occupied")
+                                {
+                                    <span style="background:#f8d7da; color:#721c24; padding:5px 12px; border-radius:15px;">
+                                        Đang sử dụng
+                                    </span>
+                                }
+                                else
+                                {
+                                    @item.TableStatus
+                                }
+                            </td>
+
+                            <td>
+                                @(item.Area != null ? item.Area.AreaName : "Chưa có khu vực")
+                            </td>
+
+                            <td class="text-center">
+                                @Html.ActionLink("Sửa", "Edit",
+                                         new { id = item.TableID }) |
+                                @Html.ActionLink("Chi tiết", "Details",
+                                         new { id = item.TableID }) |
+                                @Html.ActionLink("Xóa", "Delete",
+                                         new { id = item.TableID })
+                            </td>
+                        </tr>
+                    }
+
+                    @if (!Model.Any())
+                    {
+                        <tr>
+                            <td colspan="4" class="text-center text-danger">
+                                Không tìm thấy bàn phù hợp.
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+    </div>
 </div>

@@ -5,67 +5,46 @@
     ViewBag.Title = "Xóa đơn hàng";
 }
 
-<h2>Xóa đơn hàng</h2>
+<h2 style="color:#d97706">Xóa đơn hàng</h2>
 
-<h3 class="text-danger">
-    Bạn có chắc chắn muốn xóa đơn hàng này không?
-</h3>
+<h4 class="text-danger">Bạn có chắc chắn muốn xóa đơn hàng này?</h4>
 
-<div class="form-horizontal">
-    <hr />
+<dl class="dl-horizontal">
+    <dt>Mã đơn hàng</dt>
+    <dd>@Model.OrderID</dd>
 
-    <dl class="dl-horizontal">
+    <dt>Loại đơn</dt>
+    <dd>@(Model.OrderType == "DineIn" ? "Dùng tại quán" : "Mang đi")</dd>
 
-        <dt>Mã đơn hàng</dt>
-        <dd>@Model.OrderID</dd>
+    <dt>Trạng thái</dt>
+    <dd>@Model.OrderStatus</dd>
 
-        <dt>Loại đơn</dt>
-        <dd>@Model.OrderType</dd>
+    <dt>Thời gian tạo</dt>
+    <dd>@Model.CreatedAt.ToString("dd/MM/yyyy HH:mm:ss")</dd>
 
-        <dt>Trạng thái</dt>
-        <dd>@Model.OrderStatus</dd>
+    <dt>Thời gian hoàn thành</dt>
+    <dd>
+        @(Model.CompletedAt.HasValue
+            ? Model.CompletedAt.Value.ToString("dd/MM/yyyy HH:mm:ss")
+            : "Chưa hoàn thành")
+    </dd>
 
-        <dt>Thời gian tạo</dt>
-        <dd>@Model.CreatedAt</dd>
+    <dt>Ghi chú</dt>
+    <dd>@Model.Notes</dd>
 
-        <dt>Thời gian hoàn thành</dt>
-        <dd>
-            @(Model.CompletedAt.HasValue
-                ? Model.CompletedAt.Value.ToString("dd/MM/yyyy HH:mm:ss")
-                : "Chưa hoàn thành")
-        </dd>
+    <dt>Bàn</dt>
+    <dd>@(Model.CafeTable != null ? Model.CafeTable.TableName : "Không có bàn")</dd>
 
-        <dt>Ghi chú</dt>
-        <dd>@Model.Notes</dd>
+    <dt>Nhân viên</dt>
+    <dd>@(Model.Staff != null ? Model.Staff.FullName : "Chưa xác định")</dd>
+</dl>
 
-        <dt>Bàn</dt>
-        <dd>
-            @(Model.CafeTable != null
-                ? Model.CafeTable.TableName
-                : "Không có bàn (Mang đi)")
-        </dd>
+@using (Html.BeginForm())
+{
+    @Html.AntiForgeryToken()
 
-        <dt>Nhân viên</dt>
-        <dd>
-            @(Model.Staff != null
-                ? Model.Staff.FullName
-                : "Chưa xác định")
-        </dd>
+    <input type="submit" value="Xác nhận xóa" class="btn btn-danger" />
 
-    </dl>
-
-    @using (Html.BeginForm())
-    {
-        @Html.AntiForgeryToken()
-
-        <input type="submit" value="Xác nhận xóa"
-               class="btn btn-danger" />
-
-        @Html.ActionLink(
-            "Quay lại",
-            "Index",
-            null,
-            new { @class = "btn btn-default" }
-        )
-    }
-</div>
+    @Html.ActionLink("Quay lại", "Index", null,
+            new { @class = "btn btn-default" })
+}
