@@ -1,50 +1,147 @@
 ﻿@model CoffeShopManagement.Models.OrderDetail
 
 @{
-    ViewBag.Title = "Details";
+    ViewBag.Title = "Chi tiết món trong đơn";
+
+    string orderTypeText = "";
+    if (Model.Order != null)
+    {
+        orderTypeText = Model.Order.OrderType == "TakeAway" ? "Mang đi" : "Dùng tại quán";
+    }
 }
 
-<h2>Details</h2>
+<style>
+    .detail-container {
+        max-width: 650px;
+        margin: 30px auto;
+        padding: 30px;
+        background: #ffffff;
+        border: 1px solid #E9DED4;
+        border-top: 5px solid #4B3026;
+        border-radius: 14px;
+        box-shadow: 0 4px 15px rgba(75, 48, 38, 0.08);
+    }
 
-<div>
-    <h4>OrderDetail</h4>
-    <hr />
-    <dl class="dl-horizontal">
-        <dt>
-            @Html.DisplayNameFor(model => model.Quantity)
-        </dt>
+    .detail-title {
+        color: #4B3026;
+        font-weight: bold;
+        margin: 0 0 20px;
+    }
 
-        <dd>
-            @Html.DisplayFor(model => model.Quantity)
-        </dd>
+    .detail-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 14px 6px;
+        border-bottom: 1px solid #EEE6DE;
+    }
 
-        <dt>
-            @Html.DisplayNameFor(model => model.UnitPrice)
-        </dt>
+    .detail-label {
+        color: #795548;
+        font-weight: 600;
+    }
 
-        <dd>
-            @Html.DisplayFor(model => model.UnitPrice)
-        </dd>
+    .detail-value {
+        color: #3E3028;
+        text-align: right;
+    }
 
-        <dt>
-            @Html.DisplayNameFor(model => model.Order.OrderType)
-        </dt>
+    .detail-total {
+        background: #F8F5F0;
+        border-radius: 8px;
+        border-bottom: none;
+        margin-top: 8px;
+    }
 
-        <dd>
-            @Html.DisplayFor(model => model.Order.OrderType)
-        </dd>
+        .detail-total .detail-label,
+        .detail-total .detail-value {
+            color: #4B3026;
+            font-weight: bold;
+            font-size: 16px;
+        }
 
-        <dt>
-            @Html.DisplayNameFor(model => model.Product.ProductName)
-        </dt>
+    .detail-actions {
+        display: flex;
+        gap: 10px;
+        margin-top: 25px;
+    }
 
-        <dd>
+    .btn-edit {
+        display: inline-block;
+        background: #4B3026;
+        color: #ffffff;
+        padding: 10px 22px;
+        border-radius: 6px;
+        font-weight: bold;
+        text-decoration: none;
+        transition: 0.2s;
+    }
+
+        .btn-edit:hover {
+            background: #684536;
+            color: #ffffff;
+            text-decoration: none;
+        }
+
+    .btn-back {
+        display: inline-block;
+        background: #F5DFC4;
+        color: #4B3026;
+        padding: 10px 20px;
+        border-radius: 6px;
+        text-decoration: none;
+    }
+
+        .btn-back:hover {
+            background: #e8cfae;
+            color: #4B3026;
+            text-decoration: none;
+        }
+</style>
+
+<div class="detail-container">
+    <h2 class="detail-title">Chi tiết món trong đơn</h2>
+
+    <div class="detail-row">
+        <span class="detail-label">Mã đơn hàng</span>
+        <span class="detail-value">#@Model.OrderID</span>
+    </div>
+
+    <div class="detail-row">
+        <span class="detail-label">Loại đơn</span>
+        <span class="detail-value">@orderTypeText</span>
+    </div>
+
+    <div class="detail-row">
+        <span class="detail-label">Sản phẩm</span>
+        <span class="detail-value">
             @Html.DisplayFor(model => model.Product.ProductName)
-        </dd>
+        </span>
+    </div>
 
-    </dl>
+    <div class="detail-row">
+        <span class="detail-label">Số lượng</span>
+        <span class="detail-value">
+            @Html.DisplayFor(model => model.Quantity)
+        </span>
+    </div>
+
+    <div class="detail-row">
+        <span class="detail-label">Đơn giá</span>
+        <span class="detail-value">
+            @String.Format("{0:N0}", Model.UnitPrice) đ
+        </span>
+    </div>
+
+    <div class="detail-row detail-total">
+        <span class="detail-label">Thành tiền</span>
+        <span class="detail-value">
+            @String.Format("{0:N0}", Model.UnitPrice * Model.Quantity) đ
+        </span>
+    </div>
+
+    <div class="detail-actions">
+        @Html.ActionLink("Chỉnh sửa", "Edit", new { id = Model.OrderDetailID }, new { @class = "btn-edit" })
+        @Html.ActionLink("Quay lại", "Index", null, new { @class = "btn-back" })
+    </div>
 </div>
-<p>
-    @Html.ActionLink("Edit", "Edit", new { id = Model.OrderDetailID }) |
-    @Html.ActionLink("Back to List", "Index")
-</p>

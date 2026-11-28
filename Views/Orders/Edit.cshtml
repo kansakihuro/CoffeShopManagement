@@ -1,59 +1,220 @@
-﻿
-@model CoffeShopManagement.Models.Order
+﻿@model CoffeShopManagement.Models.Order
 
 @{
     ViewBag.Title = "Chỉnh sửa đơn hàng";
 }
 
-<h2 style="color:#d97706">Chỉnh sửa đơn hàng</h2>
+<style>
+    .form-container {
+        max-width: 650px;
+        margin: 30px auto;
+        padding: 30px;
+        background: #ffffff;
+        border: 1px solid #E9DED4;
+        border-top: 5px solid #4B3026;
+        border-radius: 14px;
+        box-shadow: 0 4px 15px rgba(75, 48, 38, 0.08);
+    }
 
-@using (Html.BeginForm())
-{
-    @Html.AntiForgeryToken()
-    @Html.HiddenFor(model => model.OrderID)
+    .form-title {
+        color: #4B3026;
+        font-weight: bold;
+        margin: 0 0 20px;
+    }
 
-    @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+    .field {
+        margin-bottom: 18px;
+    }
 
-    <div class="form-group">
-        <label>Loại đơn hàng</label>
-        @Html.DropDownListFor(model => model.OrderType,
-                 new SelectList(new[] {
-                new SelectListItem { Text = "Dùng tại quán", Value = "DineIn" },
-                new SelectListItem { Text = "Mang đi", Value = "TakeAway" }
-                         }, "Value", "Text", Model.OrderType),
-                 new { @class = "form-control" })
-    </div>
+    .field-label {
+        display: block;
+        color: #795548;
+        font-weight: 600;
+        margin-bottom: 6px;
+    }
 
-    <div class="form-group">
-        <label>Bàn</label>
-        @Html.DropDownList("TableID", null, "Chọn bàn",
-                 new { @class = "form-control" })
-    </div>
+    .form-container .form-control {
+        width: 100%;
+        border: 1px solid #D9C9BA;
+        border-radius: 8px;
+        padding: 9px 12px;
+        height: auto;
+        color: #3E3028;
+        background: #ffffff;
+        box-shadow: none;
+    }
 
-    <div class="form-group">
-        <label>Trạng thái</label>
-        @Html.DropDownListFor(model => model.OrderStatus,
-                 new SelectList(new[] {
-                new SelectListItem { Text = "Mới", Value = "New" },
-                new SelectListItem { Text = "Đang chuẩn bị", Value = "Preparing" },
-                new SelectListItem { Text = "Hoàn thành", Value = "Completed" },
-                new SelectListItem { Text = "Đã hủy", Value = "Cancelled" }
-                         }, "Value", "Text", Model.OrderStatus),
-                 new { @class = "form-control" })
-    </div>
+        .form-container .form-control:focus {
+            border-color: #795548;
+            box-shadow: 0 0 0 3px rgba(121, 85, 72, 0.18);
+            outline: none;
+        }
 
-    <div class="form-group">
-        <label>Ghi chú</label>
-        @Html.TextAreaFor(model => model.Notes,
-                 new { @class = "form-control", rows = 3 })
-    </div>
+    .readonly-box {
+        background: #F8F5F0;
+        border-radius: 8px;
+        padding: 10px 14px;
+        color: #684536;
+    }
 
-    <br />
-    <input type="submit" value="Lưu thay đổi" class="btn btn-warning" />
-    @Html.ActionLink("Quay lại", "Index", null,
-            new { @class = "btn btn-default" })
-}
+    .form-actions-row {
+        display: flex;
+        gap: 10px;
+        margin-top: 25px;
+    }
+
+    .btn-save {
+        background: #4B3026;
+        color: #ffffff;
+        border: none;
+        padding: 10px 24px;
+        border-radius: 6px;
+        font-weight: bold;
+        transition: 0.2s;
+    }
+
+        .btn-save:hover {
+            background: #684536;
+            color: #ffffff;
+        }
+
+    .btn-back {
+        display: inline-block;
+        background: #F5DFC4;
+        color: #4B3026;
+        padding: 10px 20px;
+        border-radius: 6px;
+        text-decoration: none;
+    }
+
+        .btn-back:hover {
+            background: #e8cfae;
+            color: #4B3026;
+            text-decoration: none;
+        }
+</style>
+
+<div class="form-container">
+    <h2 class="form-title">Chỉnh sửa đơn hàng #@Model.OrderID</h2>
+
+    @using (Html.BeginForm())
+    {
+        @Html.AntiForgeryToken()
+        @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+        @Html.HiddenFor(model => model.OrderID)
+
+        <!-- Nhân viên -->
+        <div class="field">
+            @Html.LabelFor(model => model.StaffID, "Nhân viên",
+                htmlAttributes: new { @class = "field-label" })
+            @Html.DropDownList("StaffID", null,
+                htmlAttributes: new { @class = "form-control" })
+            @Html.ValidationMessageFor(model => model.StaffID, "",
+                new { @class = "text-danger" })
+        </div>
+
+        <!-- Loại đơn -->
+        <div class="field">
+            @Html.LabelFor(model => model.OrderType, "Loại đơn hàng",
+                htmlAttributes: new { @class = "field-label" })
+            @Html.DropDownListFor(model => model.OrderType,
+                new SelectList(new[]
+                {
+                    new { Value = "DineIn", Text = "Dùng tại quán" },
+                    new { Value = "TakeAway", Text = "Mang đi" }
+                }, "Value", "Text", Model.OrderType),
+                "-- Chọn loại đơn --",
+                new { @class = "form-control" })
+            @Html.ValidationMessageFor(model => model.OrderType, "",
+                new { @class = "text-danger" })
+        </div>
+
+        <!-- Bàn -->
+        <div class="field" id="tableField">
+            @Html.LabelFor(model => model.TableID, "Bàn",
+                htmlAttributes: new { @class = "field-label" })
+            @Html.DropDownList("TableID", null,
+                "-- Không chọn bàn --",
+                new { @class = "form-control" })
+            @Html.ValidationMessageFor(model => model.TableID, "",
+                new { @class = "text-danger" })
+        </div>
+
+        <!-- Trạng thái -->
+        <div class="field">
+            @Html.LabelFor(model => model.OrderStatus, "Trạng thái",
+                htmlAttributes: new { @class = "field-label" })
+            @Html.DropDownListFor(model => model.OrderStatus,
+                new SelectList(new[]
+                {
+                    new { Value = "New", Text = "Mới" },
+                    new { Value = "Preparing", Text = "Đang chuẩn bị" },
+                    new { Value = "Completed", Text = "Hoàn thành" },
+                    new { Value = "Cancelled", Text = "Đã hủy" }
+                }, "Value", "Text", Model.OrderStatus),
+                "-- Chọn trạng thái --",
+                new { @class = "form-control" })
+            @Html.ValidationMessageFor(model => model.OrderStatus, "",
+                new { @class = "text-danger" })
+        </div>
+
+        <!-- Thời gian tạo / hoàn thành -->
+        <div class="field">
+            <span class="field-label">Thời gian tạo</span>
+            <div class="readonly-box">
+                @Model.CreatedAt.ToString("dd/MM/yyyy HH:mm:ss")
+            </div>
+        </div>
+
+        <div class="field">
+            <span class="field-label">Thời gian hoàn thành</span>
+            <div class="readonly-box">
+                @(Model.CompletedAt.HasValue
+                    ? Model.CompletedAt.Value.ToString("dd/MM/yyyy HH:mm:ss")
+                    : "Chưa hoàn thành")
+            </div>
+        </div>
+
+        <!-- Ghi chú -->
+        <div class="field">
+            @Html.LabelFor(model => model.Notes, "Ghi chú",
+                htmlAttributes: new { @class = "field-label" })
+            @Html.TextAreaFor(model => model.Notes, 3,
+                0, new { @class = "form-control" })
+            @Html.ValidationMessageFor(model => model.Notes, "",
+                new { @class = "text-danger" })
+        </div>
+
+        <div class="form-actions-row">
+            <input type="submit" value="Lưu thay đổi" class="btn-save" />
+            @Html.ActionLink("Quay lại", "Index", null, new { @class = "btn-back" })
+        </div>
+    }
+</div>
 
 @section Scripts {
     @Scripts.Render("~/bundles/jqueryval")
+
+    <script>
+        $(document).ready(function () {
+
+            function toggleTableField() {
+                var orderType = $("#OrderType").val();
+
+                if (orderType === "TakeAway") {
+                    $("#tableField").hide();
+                    $("#TableID").val("");
+                }
+                else {
+                    $("#tableField").show();
+                }
+            }
+
+            toggleTableField();
+
+            $("#OrderType").change(function () {
+                toggleTableField();
+            });
+        });
+    </script>
 }

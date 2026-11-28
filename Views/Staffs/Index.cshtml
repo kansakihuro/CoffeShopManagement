@@ -59,6 +59,14 @@
         text-decoration: none;
         margin-right: 8px;
     }
+
+    .no-result {
+        text-align: center;
+        padding: 25px !important;
+        color: #79543b !important;
+        font-size: 16px;
+        font-weight: 600;
+    }
 </style>
 
 <div class="staff-container">
@@ -79,12 +87,12 @@
             </button>
 
             @Html.ActionLink("Làm mới", "Index", null,
-                new { style = "margin-left: 8px; color: #8b5e3c;" })
+                     new { style = "margin-left: 8px; color: #8b5e3c;" })
         </div>
     }
 
     @Html.ActionLink("＋ Thêm nhân viên", "Create",
-        null, new { @class = "btn-create" })
+            null, new { @class = "btn-create" })
 
     <div style="overflow-x: auto;">
         <table class="staff-table">
@@ -97,35 +105,46 @@
                 <th>Thao tác</th>
             </tr>
 
-            @foreach (var item in Model)
+            @if (Model != null && Model.Any())
+            {
+                foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@Html.DisplayFor(modelItem => item.FullName)</td>
+                        <td>@Html.DisplayFor(modelItem => item.Phone)</td>
+                        <td>@Html.DisplayFor(modelItem => item.Email)</td>
+                        <td>@Html.DisplayFor(modelItem => item.RoleName)</td>
+                        <td>
+                            @if (item.IsActive)
+                            {
+                                <span style="color: #38834a; font-weight: 600;">Đang hoạt động</span>
+                            }
+                            else
+                            {
+                                <span style="color: #a94442; font-weight: 600;">Ngừng hoạt động</span>
+                            }
+                        </td>
+                        <td>
+                            @Html.ActionLink("Sửa", "Edit",
+                                     new { id = item.StaffID },
+                                     new { @class = "action-link" })
+
+                            @Html.ActionLink("Chi tiết", "Details",
+                                     new { id = item.StaffID },
+                                     new { @class = "action-link" })
+
+                            @Html.ActionLink("Xóa", "Delete",
+                                     new { id = item.StaffID },
+                                     new { @class = "action-link" })
+                        </td>
+                    </tr>
+                }
+            }
+            else
             {
                 <tr>
-                    <td>@Html.DisplayFor(modelItem => item.FullName)</td>
-                    <td>@Html.DisplayFor(modelItem => item.Phone)</td>
-                    <td>@Html.DisplayFor(modelItem => item.Email)</td>
-                    <td>@Html.DisplayFor(modelItem => item.RoleName)</td>
-                    <td>
-                        @if (item.IsActive)
-                        {
-                            <span style="color: #38834a; font-weight: 600;">Đang hoạt động</span>
-                        }
-                        else
-                        {
-                            <span style="color: #a94442; font-weight: 600;">Ngừng hoạt động</span>
-                        }
-                    </td>
-                    <td>
-                        @Html.ActionLink("Sửa", "Edit",
-                            new { id = item.StaffID },
-                            new { @class = "action-link" })
-
-                        @Html.ActionLink("Chi tiết", "Details",
-                            new { id = item.StaffID },
-                            new { @class = "action-link" })
-
-                        @Html.ActionLink("Xóa", "Delete",
-                            new { id = item.StaffID },
-                            new { @class = "action-link" })
+                    <td colspan="6" class="no-result">
+                        Không tìm thấy kết quả phù hợp.
                     </td>
                 </tr>
             }

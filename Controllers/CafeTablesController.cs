@@ -1,4 +1,5 @@
-﻿using System;
+﻿
+using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Data.Entity;
@@ -37,11 +38,14 @@ namespace CoffeShopManagement.Controllers
             {
                 return new HttpStatusCodeResult(HttpStatusCode.BadRequest);
             }
+
             CafeTable cafeTable = db.CafeTables.Find(id);
+
             if (cafeTable == null)
             {
                 return HttpNotFound();
             }
+
             return View(cafeTable);
         }
 
@@ -53,20 +57,37 @@ namespace CoffeShopManagement.Controllers
         }
 
         // POST: CafeTables/Create
-        // To protect from overposting attacks, enable the specific properties you want to bind to, for 
-        // more details see https://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
         public ActionResult Create([Bind(Include = "TableID,AreaID,TableName,TableStatus")] CafeTable cafeTable)
         {
+            if (!String.IsNullOrWhiteSpace(cafeTable.TableName))
+            {
+                cafeTable.TableName = cafeTable.TableName.Trim();
+
+                // Kiểm tra trùng tên bàn trong cùng khu vực
+                bool isDuplicate = db.CafeTables.Any(t =>
+                    t.AreaID == cafeTable.AreaID &&
+                    t.TableName == cafeTable.TableName);
+
+                if (isDuplicate)
+                {
+                    ModelState.AddModelError("TableName",
+                        "Tên bàn đã tồn tại trong khu vực này!");
+                }
+            }
+
             if (ModelState.IsValid)
             {
                 db.CafeTables.Add(cafeTable);
                 db.SaveChanges();
+
                 return RedirectToAction("Index");
             }
 
-            ViewBag.AreaID = new SelectList(db.Areas, "AreaID", "AreaName", cafeTable.AreaID);
+            ViewBag.AreaID = new SelectList(
+                db.Areas, "AreaID", "AreaName", cafeTable.AreaID);
+
             return View(cafeTable);
         }
 
@@ -77,29 +98,53 @@ namespace CoffeShopManagement.Controllers
             {
                 return new HttpStatusCodeResult(HttpStatusCode.BadRequest);
             }
+
             CafeTable cafeTable = db.CafeTables.Find(id);
+
             if (cafeTable == null)
             {
                 return HttpNotFound();
             }
-            ViewBag.AreaID = new SelectList(db.Areas, "AreaID", "AreaName", cafeTable.AreaID);
+
+            ViewBag.AreaID = new SelectList(
+                db.Areas, "AreaID", "AreaName", cafeTable.AreaID);
+
             return View(cafeTable);
         }
 
         // POST: CafeTables/Edit/5
-        // To protect from overposting attacks, enable the specific properties you want to bind to, for 
-        // more details see https://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
         public ActionResult Edit([Bind(Include = "TableID,AreaID,TableName,TableStatus")] CafeTable cafeTable)
         {
+            if (!String.IsNullOrWhiteSpace(cafeTable.TableName))
+            {
+                cafeTable.TableName = cafeTable.TableName.Trim();
+
+                // Kiểm tra trùng tên bàn, loại trừ chính bàn đang sửa
+                bool isDuplicate = db.CafeTables.Any(t =>
+                    t.AreaID == cafeTable.AreaID &&
+                    t.TableName == cafeTable.TableName &&
+                    t.TableID != cafeTable.TableID);
+
+                if (isDuplicate)
+                {
+                    ModelState.AddModelError("TableName",
+                        "Tên bàn đã tồn tại trong khu vực này!");
+                }
+            }
+
             if (ModelState.IsValid)
             {
                 db.Entry(cafeTable).State = EntityState.Modified;
                 db.SaveChanges();
+
                 return RedirectToAction("Index");
             }
-            ViewBag.AreaID = new SelectList(db.Areas, "AreaID", "AreaName", cafeTable.AreaID);
+
+            ViewBag.AreaID = new SelectList(
+                db.Areas, "AreaID", "AreaName", cafeTable.AreaID);
+
             return View(cafeTable);
         }
 
@@ -110,11 +155,14 @@ namespace CoffeShopManagement.Controllers
             {
                 return new HttpStatusCodeResult(HttpStatusCode.BadRequest);
             }
+
             CafeTable cafeTable = db.CafeTables.Find(id);
+
             if (cafeTable == null)
             {
                 return HttpNotFound();
             }
+
             return View(cafeTable);
         }
 
@@ -124,8 +172,15 @@ namespace CoffeShopManagement.Controllers
         public ActionResult DeleteConfirmed(int id)
         {
             CafeTable cafeTable = db.CafeTables.Find(id);
+
+            if (cafeTable == null)
+            {
+                return HttpNotFound();
+            }
+
             db.CafeTables.Remove(cafeTable);
             db.SaveChanges();
+
             return RedirectToAction("Index");
         }
 
@@ -135,6 +190,7 @@ namespace CoffeShopManagement.Controllers
             {
                 db.Dispose();
             }
+
             base.Dispose(disposing);
         }
     }

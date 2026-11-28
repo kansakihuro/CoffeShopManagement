@@ -15,8 +15,10 @@ namespace CoffeShopManagement.Controllers
     {
         private CoffeeShopManagementDBEntities db = new CoffeeShopManagementDBEntities();
 
-        public ActionResult Index(string searchString, int? categoryId, string status)
+        public ActionResult Index(string searchString, int? categoryId, string status, string sortOrder, int page = 1)
         {
+            const int pageSize = 10;
+
             var products = db.Products.Include(p => p.Category).AsQueryable();
 
             if (!String.IsNullOrWhiteSpace(searchString))
@@ -39,15 +41,52 @@ namespace CoffeShopManagement.Controllers
                 products = products.Where(p => !p.IsActive);
             }
 
+            // Sắp xếp (mặc định: theo danh mục rồi theo tên)
+            switch (sortOrder)
+            {
+                case "name_asc":
+                    products = products.OrderBy(p => p.ProductName);
+                    break;
+                case "name_desc":
+                    products = products.OrderByDescending(p => p.ProductName);
+                    break;
+                case "price_asc":
+                    products = products.OrderBy(p => p.Price).ThenBy(p => p.ProductName);
+                    break;
+                case "price_desc":
+                    products = products.OrderByDescending(p => p.Price).ThenBy(p => p.ProductName);
+                    break;
+                default:
+                    products = products.OrderBy(p => p.Category.CategoryName)
+                                       .ThenBy(p => p.ProductName);
+                    break;
+            }
+
+            // Phân trang
+            int totalItems = products.Count();
+            int totalPages = (int)Math.Ceiling(totalItems / (double)pageSize);
+
+            if (page < 1) page = 1;
+            if (totalPages > 0 && page > totalPages) page = totalPages;
+
+            var list = products
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize)
+                .ToList();
+
             ViewBag.CategoryID = new SelectList(
                 db.Categories.OrderBy(c => c.CategoryName),
                 "CategoryID", "CategoryName", categoryId);
 
             ViewBag.Status = status;
+            ViewBag.SortOrder = sortOrder;
+            ViewBag.SearchString = searchString;
+            ViewBag.CategorySelected = categoryId;
+            ViewBag.TotalItems = totalItems;
+            ViewBag.TotalPages = totalPages;
+            ViewBag.CurrentPage = page;
 
-            return View(products.OrderBy(p => p.Category.CategoryName)
-                                .ThenBy(p => p.ProductName)
-                                .ToList());
+            return View(list);
         }
 
         public ActionResult Details(int? id)

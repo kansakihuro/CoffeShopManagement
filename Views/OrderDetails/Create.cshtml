@@ -1,4 +1,4 @@
-﻿
+﻿```cshtml
 @model CoffeShopManagement.Models.OrderDetail
 
 @{
@@ -54,20 +54,20 @@
 
             <div class="col-md-10">
                 @Html.TextBoxFor(model => model.Quantity,
-         new
-         {
-             @class = "form-control",
-             type = "number",
-             min = "1",
-             max = "1000",
-             step = "1",
-             placeholder = "Nhập số lượng",
-             oninvalid = "this.setCustomValidity('Số lượng phải từ 1 đến 1000')",
-             oninput = "this.setCustomValidity('')"
-         })
+                         new
+                         {
+                             @class = "form-control",
+                             type = "number",
+                             min = "1",
+                             max = "1000",
+                             step = "1",
+                             placeholder = "Nhập số lượng",
+                             oninvalid = "this.setCustomValidity('Số lượng phải từ 1 đến 1000')",
+                             oninput = "this.setCustomValidity('')"
+                         })
 
                 @Html.ValidationMessageFor(model => model.Quantity, "",
-                              new { @class = "text-danger" })
+                         new { @class = "text-danger" })
             </div>
         </div>
 
@@ -80,7 +80,7 @@
             </div>
         </div>
 
-        <!-- Nút tạo -->
+        <!-- Nút thêm -->
         <div class="form-group">
             <div class="col-md-offset-2 col-md-10">
                 <input type="submit" value="Thêm vào đơn hàng"
@@ -97,3 +97,4 @@
 @section Scripts {
     @Scripts.Render("~/bundles/jqueryval")
 }
+```

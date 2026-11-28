@@ -1,174 +1,242 @@
-﻿
-@model IEnumerable<CoffeShopManagement.Models.Order>
+﻿@model IEnumerable<CoffeShopManagement.Models.Order>
 
 @{
     ViewBag.Title = "Quản lý đơn hàng";
+    decimal grandTotal = 0;
 }
 
 <style>
     .order-container {
-        background: #f8f3eb;
+        margin: 30px auto;
         padding: 25px;
+        background: #fffaf3;
         border-radius: 12px;
-        margin-top: 20px;
+        box-shadow: 0 3px 12px rgba(0,0,0,0.08);
     }
 
     .order-title {
-        color: #5c4033;
+        color: #6f452c;
         font-weight: bold;
-        margin-bottom: 22px;
+        margin-bottom: 20px;
     }
 
-    .filter-box {
-        background: white;
-        padding: 20px;
-        border-radius: 10px;
-        margin-bottom: 22px;
-        box-shadow: 0 2px 7px rgba(0,0,0,0.06);
-    }
-
-        .filter-box label {
-            color: #5c4033;
-            font-weight: bold;
-        }
-
-    .form-control {
-        border-radius: 6px;
-        border: 1px solid #d6c5b8;
-        box-shadow: none;
-    }
-
-        .form-control:focus {
-            border-color: #795548;
-            box-shadow: 0 0 5px rgba(121,85,72,0.2);
-        }
-
-    .btn-coffee {
-        background: #795548;
+    .btn-create {
+        display: inline-block;
+        background: #8b5e3c;
         color: white;
-        border: none;
+        padding: 9px 18px;
         border-radius: 6px;
-        padding: 8px 16px;
+        text-decoration: none;
+        margin-bottom: 20px;
     }
 
-        .btn-coffee:hover {
-            background: #5c4033;
+        .btn-create:hover {
+            background: #79543b;
             color: white;
+            text-decoration: none;
         }
 
-    .btn-reset {
-        background: white;
-        color: #795548;
-        border: 1px solid #795548;
-        border-radius: 6px;
-        padding: 8px 16px;
+    .order-filter {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        align-items: flex-end;
+        margin-bottom: 20px;
     }
 
-        .btn-reset:hover {
-            background: #f8f3eb;
-            color: #5c4033;
+        .order-filter label {
+            display: block;
+            color: #795548;
+            font-weight: 600;
+            margin-bottom: 4px;
         }
+
+        .order-filter input[type=text],
+        .order-filter select {
+            padding: 9px;
+            min-width: 200px;
+            border: 1px solid #d6c2ae;
+            border-radius: 6px;
+            background: white;
+        }
+
+        .order-filter button {
+            padding: 10px 18px;
+            background: #8b5e3c;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+            .order-filter button:hover {
+                background: #79543b;
+            }
+
+    .order-reset {
+        color: #8b5e3c;
+        padding: 10px 6px;
+    }
 
     .order-table {
+        width: 100%;
         background: white;
-        border-radius: 10px;
-        overflow: hidden;
-        box-shadow: 0 2px 7px rgba(0,0,0,0.06);
+        border-collapse: collapse;
     }
 
-        .order-table thead {
-            background: #795548;
+        .order-table th {
+            background: #79543b;
             color: white;
+            padding: 13px;
+            text-align: left;
+            white-space: nowrap;
         }
 
-        .order-table th,
         .order-table td {
-            text-align: center;
-            vertical-align: middle !important;
-            padding: 12px 8px !important;
+            padding: 13px;
+            border-bottom: 1px solid #eadfd2;
+            color: #444;
         }
 
         .order-table tbody tr:hover {
-            background: #f8f3eb;
+            background: #f8f0e6;
         }
 
-    .btn-action {
-        margin: 2px;
-        border-radius: 5px;
-        padding: 5px 9px;
+        .order-table .num {
+            text-align: right;
+            white-space: nowrap;
+        }
+
+        .order-table .total {
+            font-weight: bold;
+            color: #6f452c;
+        }
+
+        .order-table tfoot td {
+            background: #f8f0e6;
+            font-weight: bold;
+            color: #4B3026;
+            border-bottom: none;
+        }
+
+    .status {
+        display: inline-block;
+        padding: 3px 10px;
+        border-radius: 12px;
+        font-size: 13px;
+        font-weight: 600;
+        white-space: nowrap;
     }
 
-    .empty-message {
+    .st-New {
+        background: #f5dfc4;
+        color: #6f452c;
+    }
+
+    .st-Preparing {
+        background: #fff0c2;
+        color: #8a5a00;
+    }
+
+    .st-Completed {
+        background: #dcefd9;
+        color: #2e6b2e;
+    }
+
+    .st-Cancelled {
+        background: #f3d6d2;
+        color: #8b3e32;
+    }
+
+    .action-link {
+        color: #8b5e3c;
+        font-weight: 600;
+        text-decoration: none;
+        margin-right: 8px;
+    }
+
+        .action-link:hover {
+            color: #6f452c;
+            text-decoration: underline;
+        }
+
+    .action-delete {
+        color: #8b3e32;
+    }
+
+    .order-empty {
         text-align: center;
-        color: #888;
-        padding: 25px;
-        background: white;
+        color: #8b3e32;
+        padding: 22px;
     }
 </style>
 
-<div class="container order-container">
-
+<div class="order-container">
     <h2 class="order-title">Quản lý đơn hàng</h2>
 
-    <div class="filter-box">
+    @Html.ActionLink("＋ Tạo đơn hàng mới", "Create",
+        null, new { @class = "btn-create" })
 
-        @using (Html.BeginForm("Index", "Orders", FormMethod.Get))
-        {
-            <div class="row">
-
-                <div class="col-md-4">
-                    <label>Mã đơn hàng</label>
-                    @Html.TextBox("searchString", Request.QueryString["searchString"],
-                             new { @class = "form-control", placeholder = "Nhập mã đơn hàng..." })
-                </div>
-
-                <div class="col-md-4">
-                    <label>Trạng thái đơn hàng</label>
-                    @Html.DropDownList("orderStatus",
-                             new SelectList(new[]
-                             {
-                            new { Value = "", Text = "Tất cả trạng thái" },
-                            new { Value = "New", Text = "Mới" },
-                            new { Value = "Preparing", Text = "Đang chuẩn bị" },
-                            new { Value = "Completed", Text = "Hoàn thành" },
-                            new { Value = "Cancelled", Text = "Đã hủy" }
-                         }, "Value", "Text", Request.QueryString["orderStatus"]),
-                             new { @class = "form-control" })
-                </div>
-
-                <div class="col-md-4">
-                    <label>Loại đơn hàng</label>
-                    @Html.DropDownList("orderType",
-                             new SelectList(new[]
-                             {
-                            new { Value = "", Text = "Tất cả loại đơn" },
-                            new { Value = "DineIn", Text = "Tại quán" },
-                            new { Value = "TakeAway", Text = "Mang đi" }
-                         }, "Value", "Text", Request.QueryString["orderType"]),
-                             new { @class = "form-control" })
-                </div>
-
+    <!-- Tìm kiếm và lọc -->
+    @using (Html.BeginForm("Index", "Orders", FormMethod.Get))
+    {
+        <div class="order-filter">
+            <div>
+                <label>Mã đơn hàng</label>
+                <input type="text" name="searchString"
+                       value="@ViewBag.SearchString"
+                       placeholder="Nhập mã đơn..." />
             </div>
 
-            <div style="margin-top: 18px;">
-                <button type="submit" class="btn btn-coffee">
-                    <i class="glyphicon glyphicon-search"></i> Tìm kiếm
-                </button>
+            <div>
+                <label>Trạng thái</label>
+                <select name="orderStatus">
+                    <option value="">-- Tất cả trạng thái --</option>
+                    <option value="New"
+                            @(ViewBag.OrderStatus == "New" ? "selected" : "")>
+                        Mới
+                    </option>
+                    <option value="Preparing"
+                            @(ViewBag.OrderStatus == "Preparing" ? "selected" : "")>
+                        Đang chuẩn bị
+                    </option>
+                    <option value="Completed"
+                            @(ViewBag.OrderStatus == "Completed" ? "selected" : "")>
+                        Hoàn thành
+                    </option>
+                    <option value="Cancelled"
+                            @(ViewBag.OrderStatus == "Cancelled" ? "selected" : "")>
+                        Đã hủy
+                    </option>
+                </select>
+            </div>
 
+            <div>
+                <label>Loại đơn hàng</label>
+                <select name="orderType">
+                    <option value="">-- Tất cả loại đơn --</option>
+                    <option value="DineIn"
+                            @(ViewBag.OrderType == "DineIn" ? "selected" : "")>
+                        Dùng tại quán
+                    </option>
+                    <option value="TakeAway"
+                            @(ViewBag.OrderType == "TakeAway" ? "selected" : "")>
+                        Mang đi
+                    </option>
+                </select>
+            </div>
+
+            <div>
+                <button type="submit">Tìm kiếm</button>
                 @Html.ActionLink("Làm mới", "Index", null,
-                         new { @class = "btn btn-reset" })
-
-                @Html.ActionLink("+ Thêm đơn hàng", "Create", null,
-                         new { @class = "btn btn-coffee", style = "float:right;" })
+                    new { @class = "order-reset" })
             </div>
-        }
+        </div>
+    }
 
-    </div>
-
-    <div class="table-responsive order-table">
-
-        <table class="table table-bordered table-striped" style="margin-bottom:0;">
-
+    <!-- Danh sách đơn hàng -->
+    <div style="overflow-x: auto;">
+        <table class="order-table">
             <thead>
                 <tr>
                     <th>Mã đơn</th>
@@ -176,77 +244,100 @@
                     <th>Trạng thái</th>
                     <th>Ngày tạo</th>
                     <th>Ngày hoàn thành</th>
-                    <th>Ghi chú</th>
                     <th>Bàn</th>
                     <th>Nhân viên</th>
+                    <th class="num">Tổng tiền</th>
+                    <th>Ghi chú</th>
                     <th>Thao tác</th>
                 </tr>
             </thead>
 
             <tbody>
-
-                @if (Model != null && Model.Any())
+                @foreach (var item in Model)
                 {
-                    foreach (var item in Model)
+                    decimal orderTotal = item.OrderDetails.Sum(d => d.Quantity * d.UnitPrice);
+                    grandTotal += orderTotal;
+
+                    string statusText;
+                    switch (item.OrderStatus)
                     {
-                        <tr>
-                            <td>@item.OrderID</td>
-
-                            <td>
-                                @(item.OrderType == "DineIn" ? "Tại quán" : "Mang đi")
-                            </td>
-
-                            <td>
-                                @(item.OrderStatus == "New" ? "Mới" :
-                                  item.OrderStatus == "Preparing" ? "Đang chuẩn bị" :
-                                  item.OrderStatus == "Completed" ? "Hoàn thành" :
-                                  item.OrderStatus == "Cancelled" ? "Đã hủy" : item.OrderStatus)
-                            </td>
-
-                            <td>
-                                @item.CreatedAt.ToString("dd/MM/yyyy HH:mm")
-                            </td>
-
-                            <td>
-                                @item.CompletedAt
-                            </td>
-
-                            <td>@item.Notes</td>
-
-                            <td>
-                                @(item.CafeTable != null ? item.CafeTable.TableName : "Không có bàn")
-                            </td>
-
-                            <td>
-                                @(item.Staff != null ? item.Staff.FullName : "")
-                            </td>
-
-                            <td>
-                                @Html.ActionLink("Sửa", "Edit", new { id = item.OrderID },
-                                         new { @class = "btn btn-warning btn-sm btn-action" })
-
-                                @Html.ActionLink("Chi tiết", "Details", new { id = item.OrderID },
-                                         new { @class = "btn btn-info btn-sm btn-action" })
-
-                                @Html.ActionLink("Xóa", "Delete", new { id = item.OrderID },
-                                         new { @class = "btn btn-danger btn-sm btn-action" })
-                            </td>
-                        </tr>
+                        case "New": statusText = "Mới"; break;
+                        case "Preparing": statusText = "Đang chuẩn bị"; break;
+                        case "Completed": statusText = "Hoàn thành"; break;
+                        case "Cancelled": statusText = "Đã hủy"; break;
+                        default: statusText = item.OrderStatus; break;
                     }
-                }
-                else
-                {
+
                     <tr>
-                        <td colspan="9" class="empty-message">
-                            Không tìm thấy đơn hàng phù hợp.
+                        <td>#@item.OrderID</td>
+
+                        <td>
+                            @(item.OrderType == "DineIn"
+                                ? "Dùng tại quán" : "Mang đi")
+                        </td>
+
+                        <td>
+                            <span class="status st-@item.OrderStatus">@statusText</span>
+                        </td>
+
+                        <td>@item.CreatedAt.ToString("dd/MM/yyyy HH:mm")</td>
+
+                        <td>
+                            @(item.CompletedAt.HasValue
+                                ? item.CompletedAt.Value.ToString("dd/MM/yyyy HH:mm")
+                                : "—")
+                        </td>
+
+                        <td>
+                            @(item.CafeTable != null
+                                ? item.CafeTable.TableName : "Không có bàn")
+                        </td>
+
+                        <td>
+                            @(item.Staff != null
+                                ? item.Staff.FullName : "")
+                        </td>
+
+                        <td class="num total">@orderTotal.ToString("N0") đ</td>
+
+                        <td>@Html.DisplayFor(modelItem => item.Notes)</td>
+
+                        <td style="white-space: nowrap;">
+                            @Html.ActionLink("Sửa", "Edit",
+                                new { id = item.OrderID },
+                                new { @class = "action-link" })
+
+                            @Html.ActionLink("Chi tiết", "Details",
+                                new { id = item.OrderID },
+                                new { @class = "action-link" })
+
+                            @Html.ActionLink("Xóa", "Delete",
+                                new { id = item.OrderID },
+                                new { @class = "action-link action-delete" })
                         </td>
                     </tr>
                 }
 
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="10" class="order-empty">
+                            Không tìm thấy đơn hàng phù hợp.
+                        </td>
+                    </tr>
+                }
             </tbody>
 
+            @if (Model.Any())
+            {
+                <tfoot>
+                    <tr>
+                        <td colspan="7" class="num">Tổng cộng (các đơn đang hiển thị):</td>
+                        <td class="num">@grandTotal.ToString("N0") đ</td>
+                        <td colspan="2"></td>
+                    </tr>
+                </tfoot>
+            }
         </table>
-
     </div>
-
 </div>

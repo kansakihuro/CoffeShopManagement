@@ -1,64 +1,159 @@
 ﻿@model CoffeShopManagement.Models.OrderDetail
 
 @{
-    ViewBag.Title = "Edit";
+    ViewBag.Title = "Sửa chi tiết đơn hàng";
 }
 
-<h2>Edit</h2>
+<style>
+    .form-container {
+        max-width: 650px;
+        margin: 30px auto;
+        padding: 30px;
+        background: #ffffff;
+        border: 1px solid #E9DED4;
+        border-top: 5px solid #4B3026;
+        border-radius: 14px;
+        box-shadow: 0 4px 15px rgba(75, 48, 38, 0.08);
+    }
 
+    .form-title {
+        color: #4B3026;
+        font-weight: bold;
+        margin: 0 0 20px;
+    }
 
-@using (Html.BeginForm())
-{
-    @Html.AntiForgeryToken()
-    
-    <div class="form-horizontal">
-        <h4>OrderDetail</h4>
-        <hr />
+    .field {
+        margin-bottom: 18px;
+    }
+
+    .field-label {
+        display: block;
+        color: #795548;
+        font-weight: 600;
+        margin-bottom: 6px;
+    }
+
+    .form-container .form-control {
+        width: 100%;
+        border: 1px solid #D9C9BA;
+        border-radius: 8px;
+        padding: 9px 12px;
+        height: auto;
+        color: #3E3028;
+        background: #ffffff;
+        box-shadow: none;
+    }
+
+        .form-container .form-control:focus {
+            border-color: #795548;
+            box-shadow: 0 0 0 3px rgba(121, 85, 72, 0.18);
+            outline: none;
+        }
+
+    .price-note {
+        background: #F8F5F0;
+        border-left: 4px solid #795548;
+        color: #684536;
+        padding: 10px 14px;
+        border-radius: 6px;
+        margin-bottom: 4px;
+    }
+
+    .form-actions-row {
+        display: flex;
+        gap: 10px;
+        margin-top: 25px;
+    }
+
+    .btn-save {
+        background: #4B3026;
+        color: #ffffff;
+        border: none;
+        padding: 10px 24px;
+        border-radius: 6px;
+        font-weight: bold;
+        transition: 0.2s;
+    }
+
+        .btn-save:hover {
+            background: #684536;
+            color: #ffffff;
+        }
+
+    .btn-back {
+        display: inline-block;
+        background: #F5DFC4;
+        color: #4B3026;
+        padding: 10px 20px;
+        border-radius: 6px;
+        text-decoration: none;
+    }
+
+        .btn-back:hover {
+            background: #e8cfae;
+            color: #4B3026;
+            text-decoration: none;
+        }
+</style>
+
+<div class="form-container">
+    <h2 class="form-title">Sửa chi tiết đơn hàng</h2>
+
+    @using (Html.BeginForm())
+    {
+        @Html.AntiForgeryToken()
         @Html.ValidationSummary(true, "", new { @class = "text-danger" })
         @Html.HiddenFor(model => model.OrderDetailID)
 
-        <div class="form-group">
-            @Html.LabelFor(model => model.OrderID, "OrderID", htmlAttributes: new { @class = "control-label col-md-2" })
-            <div class="col-md-10">
-                @Html.DropDownList("OrderID", null, htmlAttributes: new { @class = "form-control" })
-                @Html.ValidationMessageFor(model => model.OrderID, "", new { @class = "text-danger" })
-            </div>
+        <!-- Đơn hàng -->
+        <div class="field">
+            @Html.LabelFor(model => model.OrderID, "Mã đơn hàng",
+                htmlAttributes: new { @class = "field-label" })
+            @Html.DropDownList("OrderID", null,
+                htmlAttributes: new { @class = "form-control" })
+            @Html.ValidationMessageFor(model => model.OrderID, "",
+                new { @class = "text-danger" })
         </div>
 
-        <div class="form-group">
-            @Html.LabelFor(model => model.ProductID, "ProductID", htmlAttributes: new { @class = "control-label col-md-2" })
-            <div class="col-md-10">
-                @Html.DropDownList("ProductID", null, htmlAttributes: new { @class = "form-control" })
-                @Html.ValidationMessageFor(model => model.ProductID, "", new { @class = "text-danger" })
-            </div>
+        <!-- Sản phẩm -->
+        <div class="field">
+            @Html.LabelFor(model => model.ProductID, "Sản phẩm",
+                htmlAttributes: new { @class = "field-label" })
+            @Html.DropDownList("ProductID", null,
+                htmlAttributes: new { @class = "form-control" })
+            @Html.ValidationMessageFor(model => model.ProductID, "",
+                new { @class = "text-danger" })
         </div>
 
-        <div class="form-group">
-            @Html.LabelFor(model => model.Quantity, htmlAttributes: new { @class = "control-label col-md-2" })
-            <div class="col-md-10">
-                @Html.EditorFor(model => model.Quantity, new { htmlAttributes = new { @class = "form-control" } })
-                @Html.ValidationMessageFor(model => model.Quantity, "", new { @class = "text-danger" })
-            </div>
+        <!-- Số lượng -->
+        <div class="field">
+            @Html.LabelFor(model => model.Quantity, "Số lượng",
+                htmlAttributes: new { @class = "field-label" })
+            @Html.TextBoxFor(model => model.Quantity,
+                new
+                {
+                    @class = "form-control",
+                    type = "number",
+                    min = "1",
+                    max = "1000",
+                    step = "1"
+                })
+            @Html.ValidationMessageFor(model => model.Quantity, "",
+                new { @class = "text-danger" })
         </div>
 
-        <div class="form-group">
-            @Html.LabelFor(model => model.UnitPrice, htmlAttributes: new { @class = "control-label col-md-2" })
-            <div class="col-md-10">
-                @Html.EditorFor(model => model.UnitPrice, new { htmlAttributes = new { @class = "form-control" } })
-                @Html.ValidationMessageFor(model => model.UnitPrice, "", new { @class = "text-danger" })
-            </div>
+        <!-- Đơn giá: hệ thống tự lấy, không cho nhập -->
+        <div class="field">
+            <p class="price-note">
+                Đơn giá được hệ thống tự cập nhật theo giá hiện tại của sản phẩm khi lưu.
+            </p>
         </div>
 
-        <div class="form-group">
-            <div class="col-md-offset-2 col-md-10">
-                <input type="submit" value="Save" class="btn btn-default" />
-            </div>
+        <div class="form-actions-row">
+            <input type="submit" value="Lưu thay đổi" class="btn-save" />
+            @Html.ActionLink("Quay lại", "Index", null, new { @class = "btn-back" })
         </div>
-    </div>
-}
-
-<div>
-    @Html.ActionLink("Back to List", "Index")
+    }
 </div>
 
 @section Scripts {
